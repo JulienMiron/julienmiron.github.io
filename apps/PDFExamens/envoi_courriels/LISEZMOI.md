@@ -22,3 +22,23 @@ python3 envoi_courriels.py --recap Recapitulatif_etudiants_TEST.xlsx --log test_
 python3 envoi_courriels.py --recap Recapitulatif_etudiants_TEST.xlsx --log test_log.csv --envoyer
 ```
 (3 réguliers, 3 accommodements, 3 hors campus ; `--limite 1` pour n'en envoyer qu'un.)
+
+# Surveillants et correcteurs : `envoi_equipe.py`
+
+Remplir les étapes 4 (Surveillance) et 5 (Correction) de l'app, puis générer le ZIP (ou cliquer sur « Télécharger seulement les fichiers de l'équipe »). Extraire le dossier `equipe/` : `Plan_surveillance.xlsx`, `Resume_locaux.txt`, `Correcteurs.xlsx` et, si choisi, `Solutions.pdf`.
+
+Relire `gabarit_equipe.txt` (sections [SURVEILLANTS], [RESUME_LOCAUX], [CORRECTEURS], [HEURES]). Puis, depuis ce dossier :
+
+```
+python3 envoi_equipe.py surveillants                 # essai à blanc : affiche le courriel des rendez-vous
+python3 envoi_equipe.py surveillants --brouillons    # l'ouvre dans Outlook (À : surveillants, Cc : collègue)
+python3 envoi_equipe.py resume --brouillons          # répartition des locaux à MAT Examens, collègue en copie
+python3 envoi_equipe.py correcteurs --brouillons     # questions de chacun, Solutions.pdf en pièce jointe
+python3 envoi_equipe.py heures --brouillons          # après la correction : heures pour la paie (Catherine Lévesque)
+```
+
+- Une fenêtre demande le dossier `equipe/` (ou le dossier du ZIP extrait) ; `--dossier chemin` la remplace.
+- `--vers moi@ulaval.ca` envoie le brouillon à toi seulement, sans copie ; `--envoyer` envoie sans passer par le brouillon.
+- Les enseignants ne reçoivent pas le courriel de rendez-vous ; un surveillant sans courriel (ex. « CADRE #1 ») est listé mais n'est pas destinataire.
+- Pour `heures` : remplir la colonne « Heures » de la feuille « Heures » de `Correcteurs.xlsx` (virgule ou point acceptés). `--paie autre@ulaval.ca` change le destinataire.
+- Les collègues en copie viennent du champ « Collègue(s) du cours » de l'étape 4 (feuille « Infos »).

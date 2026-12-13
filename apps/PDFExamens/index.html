@@ -451,6 +451,33 @@
             padding: 1px 5px;
             border-radius: var(--radius-sm);
         }
+        /* ===== Étapes « Surveillance » et « Correction » ===== */
+        .team-table { border-collapse:collapse; font-size:13px; margin-top:10px; width:100%; }
+        .team-table th, .team-table td { padding:6px 8px; text-align:left; border-bottom:1px solid var(--color-divider); vertical-align:top; }
+        .team-table th { background:var(--color-primary-bg); color:var(--color-primary-dark); white-space:nowrap; }
+        .team-table td.num { text-align:right; white-space:nowrap; }
+        .team-table td.room-name { font-weight:700; color:var(--color-primary-dark); white-space:nowrap; }
+        .team-table td .sub { display:block; font-size:11px; color:var(--color-text-faint); font-weight:normal; }
+        .team-table input[type="text"], .team-table input[type="email"], .team-table select { padding:6px 8px; border:1px solid var(--color-primary-border); font-size:13px; border-radius:var(--radius-sm); background:var(--color-surface); width:100%; }
+        .team-table input[type="checkbox"] { width:16px; height:16px; margin:0; }
+        .team-chip { display:inline-flex; align-items:center; gap:4px; background:var(--color-primary-bg-hover); color:var(--color-text); border-radius:var(--radius-pill); padding:2px 4px 2px 10px; margin:0 4px 4px 0; font-size:12px; }
+        .team-chip.role-cadre { background:#e3f0e6; }
+        .team-chip.role-enseignant { background:#fff1d6; }
+        .team-chip button { width:auto; margin:0; padding:0 6px; background:none; border:none; color:var(--color-danger); font-size:15px; line-height:1; box-shadow:none; }
+        .team-add-select { width:auto !important; min-width:150px; padding:4px 6px !important; font-size:12px !important; }
+        .team-need-ok { color:var(--color-success); font-weight:700; }
+        .team-need-missing { color:var(--color-danger); font-weight:700; }
+        .team-buttons { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+        .team-buttons button { width:auto; margin:0; padding:10px 16px; font-size:14px; }
+        .team-buttons button.secondary { background:var(--color-surface); color:var(--color-primary-dark); }
+        .team-row { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-top:10px; }
+        .team-row > div { flex:1; min-width:180px; }
+        .team-row input[type="number"] { width:100%; padding:12px; border:2px solid var(--color-primary); border-radius:var(--radius); background:var(--color-primary-bg); font-size:14px; }
+        .team-notes { font-size:13px; line-height:1.7; margin-top:10px; }
+        .team-notes .warn { color:var(--color-warning); }
+        .team-notes .bad { color:var(--color-danger); }
+        .team-notes .ok { color:var(--color-success); }
+        .remove-x { width:auto !important; margin:0 !important; padding:0 6px !important; background:none !important; border:none !important; color:var(--color-danger) !important; font-size:18px !important; line-height:1; }
     </style>
 </head>
 <body>
@@ -469,10 +496,13 @@
                     <li><strong>Étape 1 — Fichiers de l'examen :</strong> sélectionnez ou glissez le dossier contenant la liste des étudiants (export Brio ou grille de résultats Brio) et le PDF de l'examen (obligatoires), et au besoin la liste des accommodements ou celle des étudiants hors campus. Les fichiers sont reconnus par leur contenu, quel que soit leur nom. Le nom de l'évaluation et le sigle du cours sont détectés dans <code>examen.pdf</code> et proposés en bas de l'étape, modifiables.</li>
                     <li><strong>Étape 2 — Locaux et répartition :</strong> collez le déroulement de l'examen de Brio : locaux, heures et NRC sont repérés automatiquement, et vous cochez les locaux de chaque NRC. Les salles d'accommodement viennent de <code>accommodements.xlsx</code>, et certains étudiants en accommodement peuvent être placés dans un local précis.</li>
                     <li><strong>Étape 3 — Options d'impression :</strong> format des listes de présence, pourcentage de copies vierges, numérotation.</li>
-                    <li><strong>Étape 4 — Vérification :</strong> décompte en direct des étudiants par groupe régulier et d'accommodement, des hors campus, des abandons et du nombre de PDF qui seront générés.</li>
-                    <li><strong>Étape 5 — Génération :</strong> cliquez sur « Générer et Télécharger le ZIP ». Il contiendra les PDFs, les listes de présence et <code>Recapitulatif_etudiants.xlsx</code>.</li>
+                    <li><strong>Étape 4 — Surveillance (optionnel) :</strong> effectif et ordre alphabétique de chaque local, nombre de surveillants requis, surveillants repérés dans le courriel de MAT Examens et placés par local, résumé à copier pour les collègues.</li>
+                    <li><strong>Étape 5 — Correction (optionnel) :</strong> correcteurs (mémorisés), questions de chacun et PDF des solutions.</li>
+                    <li><strong>Étape 6 — Vérification :</strong> décompte en direct des étudiants par groupe régulier et d'accommodement, des hors campus, des abandons et du nombre de PDF qui seront générés.</li>
+                    <li><strong>Étape 7 — Génération :</strong> cliquez sur « Générer et Télécharger le ZIP ». Il contiendra les PDFs, les listes de présence, <code>Recapitulatif_etudiants.xlsx</code> et, au besoin, le dossier <code>equipe/</code>.</li>
                 </ol>
                 <p><strong>Après la génération :</strong> pour envoyer automatiquement un courriel à chaque étudiant avec son local et sa place, utilisez <code>envoi_courriels.py</code> (dossier <code>envoi_courriels/</code> à côté de cette page) avec le <code>Recapitulatif_etudiants.xlsx</code> extrait du ZIP. Voir <code>LISEZMOI.md</code> dans ce dossier pour la marche à suivre complète.</p>
+                <p><strong>Surveillants et correcteurs :</strong> <code>envoi_equipe.py</code> (même dossier) lit le dossier <code>equipe/</code> du ZIP et prépare dans Outlook les brouillons de rendez-vous des surveillants, du résumé des locaux pour MAT Examens et les collègues, de l’attribution des questions aux correcteurs, puis des heures de correction pour la paie.</p>
             </div>
         </details>
 
@@ -685,14 +715,96 @@
         <div class="field-help">Si coché, chaque local recommence sa propre numérotation au lieu de continuer la séquence globale.</div>
         </div>
 
+        <div class="step-card" id="surveillanceStep">
+            <div class="step-header"><span class="step-badge">4</span><span class="step-title">Surveillance</span><span class="step-tag">optionnel</span></div>
+            <div class="step-desc">À partir de la répartition des places (étapes 1 et 2), l’outil calcule l’effectif de chaque local, l’ordre alphabétique des étudiants qui s’y trouvent et le nombre de surveillants requis. Collez le courriel « INFO Surveillance et accommodements » de MAT Examens : les surveillants sont repérés, et ceux des salles d’accommodement y sont placés d’office. Le plan de surveillance est ajouté au ZIP (<code>equipe/Plan_surveillance.xlsx</code>) et sert au script <code>envoi_equipe.py</code>, qui prépare les brouillons Outlook.</div>
+
+            <div class="team-row">
+                <div>
+                    <label for="examDate">Date de l’examen</label>
+                    <input type="text" id="examDate" placeholder="ex. dimanche 13 décembre">
+                </div>
+                <div>
+                    <label for="survThreshold">Un surveillant de plus par tranche de</label>
+                    <input type="number" id="survThreshold" value="60" min="1" step="1">
+                </div>
+                <div>
+                    <label for="survOffset">Arrivée des surveillants (minutes avant le début)</label>
+                    <input type="number" id="survOffset" value="15" min="0" step="5">
+                </div>
+            </div>
+            <div class="field-help">Règle du département : un 2<sup>e</sup> surveillant à partir de 60 étudiants (1 surveillant de 0 à 59, 2 de 60 à 119, etc.). La date est reprise du déroulement Brio si elle y figure ; écrivez-la comme elle doit apparaître dans les courriels.</div>
+
+            <div style="margin-top:14px;">
+                <label for="colleagueEmails">Collègue(s) du cours, en copie des courriels</label>
+                <input type="text" id="colleagueEmails" placeholder="ex. Thierry.Duchesne@mat.ulaval.ca">
+                <div class="field-help">Mémorisé pour ce sigle de cours dans ce navigateur. Séparez plusieurs adresses par une virgule.</div>
+            </div>
+
+            <div style="margin-top:14px;">
+                <label for="survPaste">👥 Surveillants</label>
+                <textarea id="survPaste" rows="4" placeholder="Collez ici le courriel « INFO Surveillance et accommodements » de MAT Examens, ou une liste d’adresses (une par ligne, « Prénom Nom &lt;adresse&gt; » accepté)" style="resize:vertical;font-family:inherit;line-height:1.4;" spellcheck="false"></textarea>
+                <div class="team-buttons">
+                    <button type="button" id="survPasteBtn">Ajouter les surveillants collés</button>
+                </div>
+                <div id="survPeople"></div>
+                <div class="room-add-row" style="margin-top:8px;">
+                    <input type="text" id="survAddName" placeholder="Prénom Nom">
+                    <input type="text" id="survAddEmail" placeholder="Courriel (facultatif pour un enseignant)" style="width:260px;">
+                    <select id="survAddRole" style="width:auto;flex:0 0 auto;min-width:0;">
+                        <option value="Surveillant">Surveillant</option>
+                        <option value="Cadre">Surveillant-cadre</option>
+                        <option value="Enseignant">Enseignant</option>
+                    </select>
+                    <button type="button" id="survAddBtn">Ajouter</button>
+                </div>
+                <div class="field-help">Un surveillant-cadre dont on ne connaît pas encore le nom peut être ajouté comme « CADRE #1 » sans courriel. Les enseignants comptent dans le nombre de surveillants d’un local, mais ne reçoivent pas le courriel de rendez-vous.</div>
+            </div>
+
+            <div style="margin-top:16px;">
+                <label>🏫 Locaux, effectifs et surveillants</label>
+                <div id="survRooms"></div>
+                <div class="team-buttons">
+                    <button type="button" id="survAutoBtn">Répartir les surveillants non placés</button>
+                    <button type="button" class="secondary" id="survCopyBtn">📋 Copier le résumé des locaux</button>
+                </div>
+                <div id="survNotes" class="team-notes" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <div class="step-card" id="correctionStep">
+            <div class="step-header"><span class="step-badge">5</span><span class="step-title">Correction</span><span class="step-tag">optionnel</span></div>
+            <div class="step-desc">Choisissez les correcteurs de cet examen et les questions de chacun. La liste des correcteurs est mémorisée dans ce navigateur d’un examen à l’autre. Le ZIP contiendra <code>equipe/Correcteurs.xlsx</code> (attribution, et une feuille « Heures » à remplir pour la paie) et, si vous le choisissez, le PDF des solutions, que <code>envoi_equipe.py</code> joint au courriel des correcteurs.</div>
+
+            <label for="corrPaste">✍️ Correcteurs</label>
+            <textarea id="corrPaste" rows="2" placeholder="Collez des adresses (une par ligne, « Prénom Nom &lt;adresse&gt; » accepté)" style="resize:vertical;font-family:inherit;line-height:1.4;" spellcheck="false"></textarea>
+            <div class="team-buttons">
+                <button type="button" id="corrPasteBtn">Ajouter les correcteurs collés</button>
+            </div>
+            <div id="corrTable"></div>
+
+            <div class="team-row">
+                <div>
+                    <label for="corrCopies">Copies à corriger avant de vous écrire</label>
+                    <input type="number" id="corrCopies" value="30" min="0" step="1">
+                </div>
+                <div>
+                    <label for="corrSolutions">Solutions (PDF, optionnel)</label>
+                    <input type="file" id="corrSolutions" accept="application/pdf,.pdf">
+                </div>
+            </div>
+            <div class="field-help">Le nom affiché est celui utilisé dans le courriel (« Shaddai : 11c et 11e ») : écrivez le prénom d’usage si vous préférez.</div>
+            <div id="corrNotes" class="team-notes" aria-live="polite"></div>
+        </div>
+
         <div class="step-card">
-            <div class="step-header"><span class="step-badge">4</span><span class="step-title">Vérification</span></div>
+            <div class="step-header"><span class="step-badge">6</span><span class="step-title">Vérification</span></div>
             <div class="step-desc">Décompte mis à jour en direct à partir des fichiers chargés et des options choisies. Vérifiez-le avant de générer.</div>
             <div id="verificationList" class="verification-list" aria-live="polite"></div>
         </div>
 
         <div class="step-card">
-            <div class="step-header"><span class="step-badge">5</span><span class="step-title">Génération</span></div>
+            <div class="step-header"><span class="step-badge">7</span><span class="step-title">Génération</span></div>
             <div class="step-desc">Vérifiez les étapes précédentes, puis générez le ZIP final. Selon le nombre d'étudiants, l'opération peut prendre de quelques secondes à quelques minutes.</div>
 
         <button id="generateBtn">
@@ -705,7 +817,11 @@
             </div>
             <div class="progress-text" id="progressText">Initialisation...</div>
         </div>
-        <div class="field-help" style="margin-top:12px;">Le ZIP contient : les PDFs d'examen personnalisés, les listes de présence et <code>listes_presence/Recapitulatif_etudiants.xlsx</code>. Ce dernier fichier sert ensuite à l'envoi des courriels de convocation (voir le guide en haut de page).</div>
+        <div class="field-help" style="margin-top:12px;">Le ZIP contient : les PDFs d'examen personnalisés, les listes de présence et <code>listes_presence/Recapitulatif_etudiants.xlsx</code>. Ce dernier fichier sert ensuite à l'envoi des courriels de convocation (voir le guide en haut de page). Si les étapes 4 et 5 sont remplies, il contient aussi le dossier <code>equipe/</code> (plan de surveillance, correcteurs, solutions).</div>
+        <div class="team-buttons">
+            <button type="button" class="secondary" id="teamOnlyBtn">👥 Télécharger seulement les fichiers de l’équipe (surveillance et correction)</button>
+        </div>
+        <div class="field-help">Pratique quand les copies sont déjà générées : la répartition est recalculée avec les mêmes fichiers et options, elle est donc identique.</div>
         </div>
     </div>
 
@@ -1224,6 +1340,12 @@
                 // ajouter le workbook d'attribution au ZIP si disponible
                 if (lastAssignmentWorkbookArray) {
                     zip.file('listes_presence/Attribution_places.xlsx', lastAssignmentWorkbookArray);
+                }
+                // Plan de surveillance et correcteurs (étapes 4 et 5), s'ils sont remplis
+                try {
+                    await addTeamFilesToZip(zip);
+                } catch (errTeam) {
+                    console.error('Erreur création des fichiers de l’équipe :', errTeam);
                 }
                 let zipBlob;
                 try {
@@ -2013,6 +2135,63 @@
             return lastLocalIndexMap;
         }
 
+        // Attribution des places (régulier puis accommodement), sans effet sur l'interface.
+        // Utilisée à la génération et pour l'aperçu de l'étape « Surveillance » : les deux donnent la même répartition.
+        function computeAssignments(allStudents) {
+            // Séparer les accommodements (si fournis) et appliquer les exclusions par fichiers avant attribution
+            const accomList = [];
+            const remaining = [];
+            if (accomNISet && accomNISet.size > 0) {
+                for (const s of allStudents) {
+                    const key = (s.ni || '').toString().trim();
+                    if (isAbandonStudent(s)) continue; // abandon : aucune place
+                    if (filterExcludeNISet && filterExcludeNISet.size > 0 && key && filterExcludeNISet.has(key)) {
+                        // hors campus : aucune place, même en accommodement (comme à la génération des PDF)
+                        continue;
+                    } else if (isAccommodementStudent(s)) {
+                        const times = (accomTimeMap && accomTimeMap.has(normalizeNI(key))) ? accomTimeMap.get(normalizeNI(key)) : {};
+                        accomList.push({ ...s, local: '', place: '', accomStart: times.start || '', accomEnd: times.end || '' });
+                    } else {
+                        remaining.push(s);
+                    }
+                }
+            } else {
+                for (const s of allStudents) {
+                    const key = (s.ni || '').toString().trim();
+                    if (isAbandonStudent(s)) continue; // abandon : aucune place
+                    if (filterExcludeNISet && filterExcludeNISet.size > 0 && key && filterExcludeNISet.has(key)) {
+                        continue;
+                    }
+                    remaining.push(s);
+                }
+            }
+
+            // tri par nom de famille avant attribution (sur les étudiants restants)
+            remaining.sort((a, b) => {
+                const getLast = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
+                const la = getLast(a).toString();
+                const lb = getLast(b).toString();
+                return la.localeCompare(lb, 'fr', { sensitivity: 'base' });
+            });
+
+            const startSeatNumber = getSeatNumberStart();
+            const assignedRegular = assignGroupsToRooms(remaining, getSelectedRooms(), startSeatNumber);
+            // Accommodement students use their own rooms in large-to-small order.
+            const accomRoomsToUse = getSelectedAccomRooms();
+            accomList.sort((a, b) => {
+                const getLast = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
+                return getLast(a).toString().localeCompare(getLast(b).toString(), 'fr', { sensitivity: 'base' });
+            });
+            let maxPlace = 0;
+            for (const ar of assignedRegular) {
+                const n = parseInt(ar.place, 10);
+                if (!isNaN(n) && isFinite(n)) maxPlace = Math.max(maxPlace, n);
+            }
+            const startForAccom = maxPlace > 0 ? maxPlace + 1 : startSeatNumber;
+            const finalAccomList = assignAccommodementStudents(accomList, accomRoomsToUse, startForAccom);
+            return assignedRegular.concat(finalAccomList);
+        }
+
         // Single action: compute assignments in-memory then generate PDFs (and optional lists)
         async function generateAll() {
             const csvFile = folderBrioFile;
@@ -2070,61 +2249,7 @@
                     return;
                 }
 
-                // Séparer les accommodements (si fournis) et appliquer les exclusions par fichiers avant attribution
-                const accomList = [];
-                const remaining = [];
-                if (accomNISet && accomNISet.size > 0) {
-                    for (const s of allStudents) {
-                        const key = (s.ni || '').toString().trim();
-                        if (isAbandonStudent(s)) continue; // abandon : aucune place
-                        if (filterExcludeNISet && filterExcludeNISet.size > 0 && key && filterExcludeNISet.has(key)) {
-                            // hors campus : aucune place, même en accommodement (comme à la génération des PDF)
-                            continue;
-                        } else if (isAccommodementStudent(s)) {
-                            const times = (accomTimeMap && accomTimeMap.has(normalizeNI(key))) ? accomTimeMap.get(normalizeNI(key)) : {};
-                            accomList.push({ ...s, local: '', place: '', accomStart: times.start || '', accomEnd: times.end || '' });
-                        } else {
-                            remaining.push(s);
-                        }
-                    }
-                } else {
-                    for (const s of allStudents) {
-                        const key = (s.ni || '').toString().trim();
-                        if (isAbandonStudent(s)) continue; // abandon : aucune place
-                        if (filterExcludeNISet && filterExcludeNISet.size > 0 && key && filterExcludeNISet.has(key)) {
-                            continue;
-                        }
-                        remaining.push(s);
-                    }
-                }
-                console.log('generateAll: accomList count=', accomList.length, 'remaining count=', remaining.length);
-                try { document.getElementById('progressText').textContent = 'Tri des étudiants...'; document.getElementById('progressFill').style.width = '40%'; } catch(e){}
-
-                // tri par nom de famille avant attribution (sur les étudiants restants)
-                remaining.sort((a, b) => {
-                    const getLast = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
-                    const la = getLast(a).toString();
-                    const lb = getLast(b).toString();
-                    return la.localeCompare(lb, 'fr', { sensitivity: 'base' });
-                });
-
-                const startSeatNumber = getSeatNumberStart();
-                const assignedRegular = assignGroupsToRooms(remaining, roomsToUse, startSeatNumber);
-                console.log('generateAll: assignedRegular count=', assignedRegular.length);
-                // Accommodement students use their own rooms in large-to-small order.
-                const accomRoomsToUse = getSelectedAccomRooms();
-                accomList.sort((a, b) => {
-                    const getLast = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
-                    return getLast(a).toString().localeCompare(getLast(b).toString(), 'fr', { sensitivity: 'base' });
-                });
-                let maxPlace = 0;
-                for (const ar of assignedRegular) {
-                    const n = parseInt(ar.place, 10);
-                    if (!isNaN(n) && isFinite(n)) maxPlace = Math.max(maxPlace, n);
-                }
-                const startForAccom = maxPlace > 0 ? maxPlace + 1 : startSeatNumber;
-                const finalAccomList = assignAccommodementStudents(accomList, accomRoomsToUse, startForAccom);
-                const assigned = assignedRegular.concat(finalAccomList);
+                const assigned = computeAssignments(allStudents);
                 lastAssignments = assigned;
 
                 // build and store local index map
@@ -4432,6 +4557,664 @@
                     }
                 });
             }
+        }
+
+        // =====================================================================
+        // ===== Étapes 4 et 5 : surveillance et correction (équipe d'examen) =====
+        // =====================================================================
+        const TEAM_ROLES = ['Surveillant', 'Cadre', 'Enseignant'];
+        const TEAM_ROLE_LABELS = { Surveillant: 'Surveillant', Cadre: 'Surveillant-cadre', Enseignant: 'Enseignant' };
+        const CORRECTEURS_STORAGE_KEY = 'pdfexamens.correcteurs';
+        const COLLEGUES_STORAGE_KEY = 'pdfexamens.colleguesParCours';
+        const TEAM_IGNORED_EMAILS = /^(examens@mat\.ulaval\.ca)$/i;
+
+        let surveillants = [];               // [{ id, name, email, role }]
+        let survRoomOf = new Map();          // id du surveillant -> [locaux]
+        let survIdCounter = 1;
+        let lastRoomPlan = null;             // { rooms: [...], unplaced, error }
+        let correcteurs = loadCorrecteurs(); // [{ name, email, active, questions }]
+        let solutionsFile = null;
+
+        const teamEl = id => document.getElementById(id);
+        const teamValue = id => ((teamEl(id) || {}).value || '').trim();
+
+        function storageGet(key, fallback) {
+            try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v === null ? fallback : v; } catch (e) { return fallback; }
+        }
+        function storageSet(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* stockage indisponible : on continue */ }
+        }
+
+        // ----- Heures « 13:30 » <-> minutes, et affichage « 13 h 30 »
+        function hhmmToMinutes(t) {
+            const m = String(t || '').match(/^(\d{1,2})[:h]\s*(\d{2})?/);
+            return m ? parseInt(m[1], 10) * 60 + parseInt(m[2] || '0', 10) : null;
+        }
+        function minutesToHHMM(n) {
+            if (n === null || n === undefined || !Number.isFinite(n)) return '';
+            n = ((n % 1440) + 1440) % 1440;
+            return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+        }
+        function prettyTime(t) {
+            const n = hhmmToMinutes(t);
+            if (n === null) return '';
+            const h = Math.floor(n / 60), m = n % 60;
+            return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')}`;
+        }
+
+        // ----- Adresses collées : « Prénom Nom <adresse> », « Nom : adresse », ou adresse seule
+        function nameFromEmail(email) {
+            const local = String(email).split('@')[0].replace(/\.\d+$/, '');
+            const parts = local.split('.').filter(Boolean);
+            const cap = w => w.split('-').map(x => x ? x[0].toUpperCase() + x.slice(1).toLowerCase() : x).join('-');
+            return parts.map(cap).join(' ');
+        }
+        function parsePeopleText(text) {
+            const people = [];
+            const seen = new Set();
+            const emailRe = /[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+            for (const rawLine of String(text || '').split(/\r?\n/)) {
+                const line = rawLine.replace(/mailto:/gi, '');
+                let m;
+                emailRe.lastIndex = 0;
+                while ((m = emailRe.exec(line)) !== null) {
+                    const email = m[0].replace(/[.,;]+$/, '');
+                    const key = email.toLowerCase();
+                    if (seen.has(key) || TEAM_IGNORED_EMAILS.test(email)) continue;
+                    seen.add(key);
+                    // Nom écrit juste avant l'adresse sur la même ligne (« Nom <adresse> » ou « Nom : adresse »)
+                    const before = line.slice(0, m.index).replace(/[<(\[]\s*$/, '').replace(/[:;,\-–]\s*$/, '').trim();
+                    const candidate = before.split(/[;,]|\s{2,}|\t/).pop().replace(/^["']|["']$/g, '').trim();
+                    const looksLikeName = candidate && /[A-Za-zÀ-ÿ]/.test(candidate) && candidate.length <= 60
+                        && !/@|surveillant|local|groupe|courriel|e-?mail|^à$|^de$/i.test(candidate);
+                    people.push({ name: looksLikeName ? candidate : nameFromEmail(email), email });
+                }
+            }
+            return people;
+        }
+
+        // Courriel « INFO Surveillance et accommodements » : surveillant(s) de chaque salle d'accommodement
+        function parseAccomRoomsFromInfoEmail(text) {
+            const result = []; // [{ email, room }]
+            const blocks = String(text || '').split(/GROUPE\s+EN\s+ACCOMMODEMENTS?/i).slice(1);
+            for (const block of blocks) {
+                const stop = block.search(/GROUPE\s+R[ÉE]GULIER|Cours\s+Matricule|\n\s*Cours\s*\n/i);
+                const head = stop > 0 ? block.slice(0, stop) : block.slice(0, 400);
+                const room = (head.toUpperCase().match(/[A-Z]{2,4}-\d{3,5}[A-Z]?/) || [])[0];
+                if (!room) continue;
+                for (const p of parsePeopleText(head)) result.push({ email: p.email, room });
+            }
+            return result;
+        }
+
+        function addSurveillant(name, email, role = 'Surveillant') {
+            name = String(name || '').trim();
+            email = String(email || '').trim();
+            if (!name && !email) return null;
+            if (email) {
+                const existing = surveillants.find(p => p.email && p.email.toLowerCase() === email.toLowerCase());
+                if (existing) return existing;
+            }
+            const person = { id: survIdCounter++, name: name || nameFromEmail(email), email, role: TEAM_ROLES.includes(role) ? role : 'Surveillant' };
+            surveillants.push(person);
+            return person;
+        }
+        function roomsOf(person) { return survRoomOf.get(person.id) || []; }
+        function setRoomsOf(person, rooms) { survRoomOf.set(person.id, Array.from(new Set(rooms))); }
+
+        // ----- Répartition par local, calculée comme à la génération
+        function computeRoomPlan() {
+            if (!folderBrioFile || brioAllStudentsCache.length === 0) {
+                return { rooms: [], unplaced: 0, error: 'Chargez la liste des étudiants (étape 1) et indiquez les locaux (étape 2).' };
+            }
+            if (regularRooms.length === 0) {
+                return { rooms: [], unplaced: 0, error: 'Ajoutez les locaux du groupe régulier à l’étape 2.' };
+            }
+            let assigned;
+            try {
+                assigned = computeAssignments(brioAllStudentsCache);
+            } catch (err) {
+                return { rooms: [], unplaced: 0, error: err.message };
+            }
+            const accomNames = new Set(accomRooms.map(r => r.name));
+            const byRoom = new Map();
+            let unplaced = 0;
+            for (const s of assigned) {
+                if (!s.local) { unplaced++; continue; }
+                if (!byRoom.has(s.local)) byRoom.set(s.local, []);
+                byRoom.get(s.local).push(s);
+            }
+            const rooms = [];
+            for (const [name, list] of byRoom) {
+                const accomCount = list.filter(isAccommodementStudent).length;
+                const isAccom = accomNames.has(name) || accomCount === list.length;
+                let start = null, end = null;
+                for (const s of list) {
+                    let t;
+                    if (isAccommodementStudent(s)) {
+                        const at = accomTimeMap && accomTimeMap.get(normalizeNI(s.ni));
+                        t = at && (at.start || at.end) ? at : getScheduleTimesForSection(s.section);
+                    } else {
+                        t = getScheduleTimesForSection(s.section);
+                    }
+                    const a = hhmmToMinutes(t.start), b = hhmmToMinutes(t.end);
+                    if (a !== null) start = start === null ? a : Math.min(start, a);
+                    if (b !== null) end = end === null ? b : Math.max(end, b);
+                }
+                const sectionCounts = new Map();
+                for (const s of list) {
+                    const k = sectionNumber(s.section);
+                    sectionCounts.set(k, (sectionCounts.get(k) || 0) + 1);
+                }
+                const sorted = [...list].sort(compareStudentsByLastName);
+                const lastName = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
+                rooms.push({
+                    name, isAccom, count: list.length,
+                    start: minutesToHHMM(start), end: minutesToHHMM(end),
+                    sections: [...sectionCounts.entries()].map(([k, n]) => ({ section: k, count: n })),
+                    firstName: sorted.length ? lastName(sorted[0]) : '',
+                    lastName: sorted.length ? lastName(sorted[sorted.length - 1]) : '',
+                    needed: neededSurveillants(list.length)
+                });
+            }
+            // Réguliers d'abord (du plus grand au plus petit), puis accommodements par heure de début
+            rooms.sort((a, b) => (a.isAccom - b.isAccom)
+                || (a.isAccom ? (hhmmToMinutes(a.start) || 0) - (hhmmToMinutes(b.start) || 0) || a.name.localeCompare(b.name) : b.count - a.count));
+            return { rooms, unplaced, error: '' };
+        }
+
+        function neededSurveillants(count) {
+            const threshold = parseInt(teamValue('survThreshold'), 10) > 0 ? parseInt(teamValue('survThreshold'), 10) : 60;
+            return count > 0 ? 1 + Math.floor(count / threshold) : 0;
+        }
+        function arrivalFor(room) {
+            const offset = parseInt(teamValue('survOffset'), 10);
+            const start = hhmmToMinutes(room.start);
+            return start === null ? '' : minutesToHHMM(start - (Number.isFinite(offset) ? offset : 15));
+        }
+        function peopleInRoom(roomName) { return surveillants.filter(p => roomsOf(p).includes(roomName)); }
+
+        // ----- Rendu de l'étape 4
+        let survRenderTimer = null;
+        function scheduleSurveillanceRender() {
+            clearTimeout(survRenderTimer);
+            survRenderTimer = setTimeout(renderSurveillance, 150);
+        }
+
+        function renderSurveillance() {
+            if (!teamEl('survRooms')) return;
+            if (!teamValue('examDate') && brioSchedule.length > 0 && brioSchedule[0].date) {
+                teamEl('examDate').value = brioSchedule[0].date;
+            }
+            lastRoomPlan = computeRoomPlan();
+            renderSurvPeople();
+            renderSurvRooms();
+            renderSurvNotes();
+        }
+
+        function renderSurvPeople() {
+            const container = teamEl('survPeople');
+            container.replaceChildren();
+            if (surveillants.length === 0) return;
+            const roomNames = lastRoomPlan ? lastRoomPlan.rooms.map(r => r.name) : [];
+            const table = document.createElement('table');
+            table.className = 'team-table';
+            table.innerHTML = '<thead><tr><th>Nom</th><th>Courriel</th><th>Rôle</th><th>Local</th><th></th></tr></thead>';
+            const tbody = document.createElement('tbody');
+            for (const person of surveillants) {
+                const tr = document.createElement('tr');
+                const nameTd = document.createElement('td');
+                const nameIn = document.createElement('input');
+                nameIn.type = 'text'; nameIn.value = person.name;
+                nameIn.addEventListener('change', () => { person.name = nameIn.value.trim(); renderSurvRooms(); renderSurvNotes(); });
+                nameTd.appendChild(nameIn);
+                const emailTd = document.createElement('td');
+                const emailIn = document.createElement('input');
+                emailIn.type = 'email'; emailIn.value = person.email;
+                emailIn.addEventListener('change', () => { person.email = emailIn.value.trim(); renderSurvNotes(); });
+                emailTd.appendChild(emailIn);
+                const roleTd = document.createElement('td');
+                const roleSel = document.createElement('select');
+                for (const r of TEAM_ROLES) {
+                    const o = document.createElement('option');
+                    o.value = r; o.textContent = TEAM_ROLE_LABELS[r];
+                    if (person.role === r) o.selected = true;
+                    roleSel.appendChild(o);
+                }
+                roleSel.addEventListener('change', () => { person.role = roleSel.value; renderSurveillance(); });
+                roleTd.appendChild(roleSel);
+                const roomTd = document.createElement('td');
+                const roomSel = document.createElement('select');
+                const current = roomsOf(person);
+                const opts = [['', '— non placé —'], ...roomNames.map(n => [n, n])];
+                for (const n of current) if (!roomNames.includes(n)) opts.push([n, `${n} (absent de la répartition)`]);
+                if (current.length > 1) opts.unshift(['__multi__', current.join(' + ')]);
+                for (const [v, label] of opts) {
+                    const o = document.createElement('option');
+                    o.value = v; o.textContent = label;
+                    if ((current.length > 1 && v === '__multi__') || (current.length === 1 && v === current[0]) || (current.length === 0 && v === '')) o.selected = true;
+                    roomSel.appendChild(o);
+                }
+                roomSel.addEventListener('change', () => {
+                    if (roomSel.value === '__multi__') return;
+                    setRoomsOf(person, roomSel.value ? [roomSel.value] : []);
+                    renderSurveillance();
+                });
+                roomTd.appendChild(roomSel);
+                const rmTd = document.createElement('td');
+                const rm = document.createElement('button');
+                rm.type = 'button'; rm.className = 'remove-x'; rm.textContent = '×'; rm.title = 'Retirer';
+                rm.addEventListener('click', () => {
+                    surveillants = surveillants.filter(p => p !== person);
+                    survRoomOf.delete(person.id);
+                    renderSurveillance();
+                });
+                rmTd.appendChild(rm);
+                tr.append(nameTd, emailTd, roleTd, roomTd, rmTd);
+                tbody.appendChild(tr);
+            }
+            table.appendChild(tbody);
+            container.appendChild(table);
+        }
+
+        function renderSurvRooms() {
+            const container = teamEl('survRooms');
+            container.replaceChildren();
+            const plan = lastRoomPlan;
+            if (!plan || plan.error) {
+                const msg = document.createElement('div');
+                msg.className = 'field-help';
+                msg.textContent = plan && plan.error ? `La répartition ne peut pas encore être calculée : ${plan.error}` : '';
+                container.appendChild(msg);
+                return;
+            }
+            const table = document.createElement('table');
+            table.className = 'team-table';
+            table.innerHTML = '<thead><tr><th>Local</th><th>Heures</th><th>Sections</th><th>Effectif</th><th>Noms (ordre alphabétique)</th><th>Requis</th><th>Surveillants</th></tr></thead>';
+            const tbody = document.createElement('tbody');
+            for (const room of plan.rooms) {
+                const tr = document.createElement('tr');
+                const people = peopleInRoom(room.name);
+                const nameTd = document.createElement('td');
+                nameTd.className = 'room-name';
+                nameTd.textContent = room.name;
+                const sub = document.createElement('span');
+                sub.className = 'sub';
+                sub.textContent = room.isAccom ? 'accommodement' : 'régulier';
+                nameTd.appendChild(sub);
+                const timeTd = document.createElement('td');
+                timeTd.style.whiteSpace = 'nowrap';
+                timeTd.textContent = room.start ? `${prettyTime(room.start)} – ${prettyTime(room.end)}` : '—';
+                if (room.start) {
+                    const s2 = document.createElement('span');
+                    s2.className = 'sub';
+                    s2.textContent = `arrivée ${prettyTime(arrivalFor(room))}`;
+                    timeTd.appendChild(s2);
+                }
+                const secTd = document.createElement('td');
+                secTd.textContent = room.sections.map(x => `${x.section} (${x.count})`).join(', ');
+                const countTd = document.createElement('td');
+                countTd.className = 'num';
+                countTd.textContent = String(room.count);
+                const alphaTd = document.createElement('td');
+                alphaTd.textContent = room.firstName ? `${room.firstName} → ${room.lastName}` : '';
+                const needTd = document.createElement('td');
+                needTd.className = 'num';
+                const ok = people.length >= room.needed;
+                needTd.innerHTML = `<span class="${ok ? 'team-need-ok' : 'team-need-missing'}">${people.length} / ${room.needed}</span>`;
+                const peopleTd = document.createElement('td');
+                for (const person of people) {
+                    const chip = document.createElement('span');
+                    chip.className = 'team-chip' + (person.role === 'Cadre' ? ' role-cadre' : person.role === 'Enseignant' ? ' role-enseignant' : '');
+                    chip.title = TEAM_ROLE_LABELS[person.role] + (person.email ? ` — ${person.email}` : '');
+                    chip.appendChild(document.createTextNode(person.name || person.email));
+                    const x = document.createElement('button');
+                    x.type = 'button'; x.textContent = '×'; x.title = 'Retirer de ce local';
+                    x.addEventListener('click', () => { setRoomsOf(person, roomsOf(person).filter(n => n !== room.name)); renderSurveillance(); });
+                    chip.appendChild(x);
+                    peopleTd.appendChild(chip);
+                }
+                const candidates = surveillants.filter(p => !roomsOf(p).includes(room.name));
+                if (candidates.length > 0) {
+                    const sel = document.createElement('select');
+                    sel.className = 'team-add-select';
+                    const first = document.createElement('option');
+                    first.value = ''; first.textContent = '+ ajouter…';
+                    sel.appendChild(first);
+                    for (const p of candidates) {
+                        const o = document.createElement('option');
+                        o.value = String(p.id);
+                        o.textContent = (p.name || p.email) + (roomsOf(p).length ? ` (déjà au ${roomsOf(p).join(', ')})` : '');
+                        sel.appendChild(o);
+                    }
+                    sel.addEventListener('change', () => {
+                        const p = surveillants.find(q => String(q.id) === sel.value);
+                        if (!p) return;
+                        // Un surveillant non placé ou dans un seul local est déplacé ; le garder ailleurs aussi se fait en le rajoutant
+                        setRoomsOf(p, [...roomsOf(p), room.name]);
+                        renderSurveillance();
+                    });
+                    peopleTd.appendChild(sel);
+                }
+                tr.append(nameTd, timeTd, secTd, countTd, alphaTd, needTd, peopleTd);
+                tbody.appendChild(tr);
+            }
+            table.appendChild(tbody);
+            container.appendChild(table);
+        }
+
+        // Chevauchement d'horaires pour une personne placée dans plusieurs locaux
+        function overlappingRooms(person) {
+            if (!lastRoomPlan) return [];
+            const rooms = roomsOf(person).map(n => lastRoomPlan.rooms.find(r => r.name === n)).filter(Boolean);
+            const clashes = [];
+            for (let i = 0; i < rooms.length; i++) for (let j = i + 1; j < rooms.length; j++) {
+                const a1 = hhmmToMinutes(arrivalFor(rooms[i])), a2 = hhmmToMinutes(rooms[i].end);
+                const b1 = hhmmToMinutes(arrivalFor(rooms[j])), b2 = hhmmToMinutes(rooms[j].end);
+                if ([a1, a2, b1, b2].some(v => v === null) || (a1 < b2 && b1 < a2)) clashes.push(`${rooms[i].name} et ${rooms[j].name}`);
+            }
+            return clashes;
+        }
+
+        function renderSurvNotes() {
+            const container = teamEl('survNotes');
+            container.replaceChildren();
+            const add = (text, cls) => { const p = document.createElement('div'); p.className = cls || ''; p.textContent = text; container.appendChild(p); };
+            const plan = lastRoomPlan;
+            if (!plan || plan.error) return;
+            if (plan.unplaced > 0) add(`⚠️ ${plan.unplaced} étudiant(s) en accommodement sans local : ajoutez une salle d’accommodement à l’étape 2.`, 'warn');
+            let missing = 0;
+            for (const room of plan.rooms) {
+                const n = peopleInRoom(room.name).length;
+                if (n < room.needed) { missing += room.needed - n; add(`❌ ${room.name} : ${n} surveillant(s) sur ${room.needed} requis.`, 'bad'); }
+            }
+            const unassigned = surveillants.filter(p => roomsOf(p).length === 0);
+            if (unassigned.length) add(`ℹ️ Non placé(s) : ${unassigned.map(p => p.name || p.email).join(', ')}.`, 'warn');
+            for (const p of surveillants) {
+                const gone = roomsOf(p).filter(n => !plan.rooms.some(r => r.name === n));
+                if (gone.length) add(`⚠️ ${p.name} est placé au ${gone.join(', ')}, qui n’a aucun étudiant dans la répartition actuelle.`, 'warn');
+                for (const c of overlappingRooms(p)) add(`⚠️ ${p.name} est placé au ${c}, dont les horaires se chevauchent.`, 'warn');
+                if (p.role !== 'Enseignant' && !p.email && !/cadre\s*#?\d/i.test(p.name)) add(`⚠️ ${p.name} n’a pas de courriel : il ne recevra pas le rendez-vous.`, 'warn');
+            }
+            if (plan.rooms.length && missing === 0 && unassigned.length === 0) add('✅ Tous les locaux ont leurs surveillants.', 'ok');
+        }
+
+        function autoAssignSurveillants() {
+            if (!lastRoomPlan || lastRoomPlan.error) return;
+            const pool = surveillants.filter(p => roomsOf(p).length === 0 && p.role !== 'Enseignant');
+            // Les locaux qui manquent le plus de surveillants d'abord ; à égalité, les plus gros
+            const rooms = [...lastRoomPlan.rooms].sort((a, b) =>
+                (b.needed - peopleInRoom(b.name).length) - (a.needed - peopleInRoom(a.name).length) || b.count - a.count);
+            let moved = true;
+            while (pool.length && moved) {
+                moved = false;
+                for (const room of rooms) {
+                    if (!pool.length) break;
+                    if (peopleInRoom(room.name).length < room.needed) { setRoomsOf(pool.shift(), [room.name]); moved = true; }
+                }
+            }
+            renderSurveillance();
+        }
+
+        // ----- Résumé texte (presse-papiers, courriel aux collègues et à MAT Examens)
+        function buildRoomSummary() {
+            const plan = lastRoomPlan;
+            if (!plan || plan.error) return '';
+            const course = teamValue('courseName'), evalName = teamValue('evalName'), date = teamValue('examDate');
+            const lines = [`${[course, evalName].filter(Boolean).join(' – ')}${date ? ` (${date})` : ''}`, ''];
+            const describe = room => {
+                const people = peopleInRoom(room.name);
+                const out = [`${room.name}${room.isAccom ? ' (accommodement)' : ''} — ${room.count} étudiant${room.count > 1 ? 's' : ''}` +
+                    (room.start ? `, ${prettyTime(room.start)} à ${prettyTime(room.end)}` : '')];
+                if (!room.isAccom) out.push(`   Sections : ${room.sections.map(x => `${x.section} (${x.count})`).join(', ')}`);
+                if (room.firstName) out.push(`   Noms : de ${room.firstName} à ${room.lastName}`);
+                out.push(`   Surveillance${room.start ? ` (arrivée ${prettyTime(arrivalFor(room))})` : ''} : ` +
+                    (people.length ? people.map(p => p.name + (p.role === 'Cadre' ? ' (cadre)' : p.role === 'Enseignant' ? ' (enseignant)' : '')).join(', ') : 'à confirmer') +
+                    (people.length < room.needed ? `  ⚠️ ${room.needed} requis` : ''));
+                return out;
+            };
+            const regular = plan.rooms.filter(r => !r.isAccom), accom = plan.rooms.filter(r => r.isAccom);
+            for (const r of regular) lines.push(...describe(r), '');
+            if (accom.length) { lines.push('Accommodements', ''); for (const r of accom) lines.push(...describe(r), ''); }
+            return lines.join('\n').trim() + '\n';
+        }
+
+        // ----- Correcteurs (étape 5)
+        function loadCorrecteurs() {
+            const saved = storageGet(CORRECTEURS_STORAGE_KEY, []);
+            return Array.isArray(saved) ? saved.filter(c => c && (c.name || c.email)).map(c => ({ name: c.name || '', email: c.email || '', active: false, questions: '' })) : [];
+        }
+        function saveCorrecteurs() {
+            storageSet(CORRECTEURS_STORAGE_KEY, correcteurs.map(c => ({ name: c.name, email: c.email })));
+        }
+        function addCorrecteur(name, email) {
+            email = String(email || '').trim();
+            const existing = email && correcteurs.find(c => c.email.toLowerCase() === email.toLowerCase());
+            if (existing) { existing.active = true; return existing; }
+            const c = { name: String(name || '').trim() || nameFromEmail(email), email, active: true, questions: '' };
+            correcteurs.push(c);
+            return c;
+        }
+
+        function renderCorrection() {
+            const container = teamEl('corrTable');
+            if (!container) return;
+            container.replaceChildren();
+            if (correcteurs.length === 0) {
+                const m = document.createElement('div');
+                m.className = 'field-help';
+                m.textContent = 'Aucun correcteur enregistré : collez leurs adresses ci-dessus.';
+                container.appendChild(m);
+            } else {
+                const table = document.createElement('table');
+                table.className = 'team-table';
+                table.innerHTML = '<thead><tr><th title="Corrige cet examen">Cet examen</th><th>Nom (dans le courriel)</th><th>Courriel</th><th>Questions</th><th></th></tr></thead>';
+                const tbody = document.createElement('tbody');
+                for (const c of correcteurs) {
+                    const tr = document.createElement('tr');
+                    const activeTd = document.createElement('td');
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox'; cb.checked = c.active;
+                    cb.addEventListener('change', () => { c.active = cb.checked; renderCorrection(); });
+                    activeTd.appendChild(cb);
+                    const mk = (key, type, placeholder, persist) => {
+                        const td = document.createElement('td');
+                        const input = document.createElement('input');
+                        input.type = type; input.value = c[key]; input.placeholder = placeholder || '';
+                        input.disabled = key === 'questions' && !c.active;
+                        input.addEventListener('change', () => { c[key] = input.value.trim(); if (persist) saveCorrecteurs(); renderCorrNotes(); });
+                        td.appendChild(input);
+                        return td;
+                    };
+                    const rmTd = document.createElement('td');
+                    const rm = document.createElement('button');
+                    rm.type = 'button'; rm.className = 'remove-x'; rm.textContent = '×'; rm.title = 'Retirer de la liste mémorisée';
+                    rm.addEventListener('click', () => { correcteurs = correcteurs.filter(x => x !== c); saveCorrecteurs(); renderCorrection(); });
+                    rmTd.appendChild(rm);
+                    tr.append(activeTd, mk('name', 'text', '', true), mk('email', 'email', '', true), mk('questions', 'text', c.active ? 'ex. 11c et 11e' : ''), rmTd);
+                    tbody.appendChild(tr);
+                }
+                table.appendChild(tbody);
+                container.appendChild(table);
+            }
+            renderCorrNotes();
+        }
+
+        function renderCorrNotes() {
+            const container = teamEl('corrNotes');
+            if (!container) return;
+            container.replaceChildren();
+            const add = (text, cls) => { const p = document.createElement('div'); p.className = cls || ''; p.textContent = text; container.appendChild(p); };
+            const active = correcteurs.filter(c => c.active);
+            if (active.length === 0) return;
+            for (const c of active) {
+                if (!c.questions) add(`⚠️ ${c.name || c.email} : aucune question attribuée.`, 'warn');
+                if (!c.email) add(`⚠️ ${c.name} n’a pas de courriel.`, 'warn');
+            }
+            // Une même question attribuée à deux correcteurs
+            const owners = new Map();
+            for (const c of active) {
+                for (const q of String(c.questions).split(/\s*(?:,|;|\bet\b)\s*/i).map(x => x.trim().toLowerCase()).filter(Boolean)) {
+                    if (!owners.has(q)) owners.set(q, []);
+                    owners.get(q).push(c.name || c.email);
+                }
+            }
+            for (const [q, who] of owners) if (who.length > 1) add(`ℹ️ La question ${q} est attribuée à ${who.join(' et ')}.`, 'warn');
+            add(`${active.length} correcteur${active.length > 1 ? 's' : ''} pour cet examen` + (solutionsFile ? ` — solutions : ${solutionsFile.name}` : ' — aucun PDF de solutions choisi') + '.', active.every(c => c.questions && c.email) ? 'ok' : '');
+        }
+
+        // ----- Fichiers de l'équipe (ajoutés au ZIP principal ou téléchargés seuls)
+        function aoaSheet(rows, widths) {
+            const sheet = XLSX.utils.aoa_to_sheet(rows);
+            sheet['!cols'] = (widths || rows[0].map(() => 18)).map(w => ({ wch: w }));
+            return sheet;
+        }
+
+        async function addTeamFilesToZip(zip) {
+            const course = teamValue('courseName'), evalName = teamValue('evalName'), date = teamValue('examDate');
+            const cc = teamValue('colleagueEmails');
+            let added = 0;
+            lastRoomPlan = computeRoomPlan();
+            const plan = lastRoomPlan;
+            if (plan && !plan.error && plan.rooms.length > 0) {
+                const roomByName = new Map(plan.rooms.map(r => [r.name, r]));
+                const survRows = [['Nom', 'Courriel', 'Rôle', 'Local', 'Arrivée', 'Début', 'Fin', 'Cours', 'Examen', 'Date']];
+                for (const p of surveillants) {
+                    const rooms = roomsOf(p).length ? roomsOf(p) : [''];
+                    for (const n of rooms) {
+                        const r = roomByName.get(n);
+                        survRows.push([p.name, p.email, TEAM_ROLE_LABELS[p.role], n, r ? arrivalFor(r) : '', r ? r.start : '', r ? r.end : '', course, evalName, date]);
+                    }
+                }
+                const roomRows = [['Local', 'Type', 'Début', 'Fin', 'Arrivée surveillants', 'Effectif', 'Sections', 'Noms de', 'Noms à', 'Surveillants requis', 'Surveillants']];
+                for (const r of plan.rooms) {
+                    roomRows.push([r.name, r.isAccom ? 'Accommodement' : 'Régulier', r.start, r.end, arrivalFor(r), r.count,
+                        r.sections.map(x => `${x.section} (${x.count})`).join(', '), r.firstName, r.lastName, r.needed,
+                        peopleInRoom(r.name).map(p => p.name).join(', ')]);
+                }
+                const infoRows = [['Champ', 'Valeur'], ['Cours', course], ['Examen', evalName], ['Date', date], ['Copie', cc]];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, aoaSheet(survRows, [26, 34, 18, 12, 9, 8, 8, 10, 16, 22]), 'Surveillants');
+                XLSX.utils.book_append_sheet(wb, aoaSheet(roomRows, [12, 15, 8, 8, 10, 9, 28, 16, 16, 10, 40]), 'Locaux');
+                XLSX.utils.book_append_sheet(wb, aoaSheet(infoRows, [10, 50]), 'Infos');
+                zip.file('equipe/Plan_surveillance.xlsx', XLSX.write(wb, { bookType: 'xlsx', type: 'array' }));
+                zip.file('equipe/Resume_locaux.txt', buildRoomSummary());
+                added++;
+            }
+            const active = correcteurs.filter(c => c.active);
+            if (active.length > 0) {
+                const copies = parseInt(teamValue('corrCopies'), 10);
+                const attRows = [['Nom', 'Courriel', 'Questions', 'Cours', 'Examen', 'Date']];
+                const hourRows = [['Nom', 'Courriel', 'Cours', 'Examen', 'Questions', 'Heures', 'Remarques']];
+                for (const c of active) {
+                    attRows.push([c.name, c.email, c.questions, course, evalName, date]);
+                    hourRows.push([c.name, c.email, course, evalName, c.questions, '', '']);
+                }
+                const infoRows = [['Champ', 'Valeur'], ['Cours', course], ['Examen', evalName], ['Date', date], ['Copie', cc],
+                    ['Copies avant retour', Number.isFinite(copies) ? copies : 30], ['Solutions', solutionsFile ? 'Solutions.pdf' : '']];
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, aoaSheet(attRows, [26, 36, 24, 10, 16, 22]), 'Attribution');
+                XLSX.utils.book_append_sheet(wb, aoaSheet(hourRows, [26, 36, 10, 16, 24, 8, 30]), 'Heures');
+                XLSX.utils.book_append_sheet(wb, aoaSheet(infoRows, [20, 50]), 'Infos');
+                zip.file('equipe/Correcteurs.xlsx', XLSX.write(wb, { bookType: 'xlsx', type: 'array' }));
+                if (solutionsFile) zip.file('equipe/Solutions.pdf', await solutionsFile.arrayBuffer());
+                added++;
+            }
+            return added;
+        }
+
+        async function downloadTeamOnly() {
+            if (!teamValue('courseName') || !teamValue('evalName')) {
+                alert('⚠️ Saisissez le nom de l’évaluation et le sigle du cours (étape 1).');
+                return;
+            }
+            renderSurveillance();
+            const zip = new JSZip();
+            const added = await addTeamFilesToZip(zip);
+            if (added === 0) {
+                alert('Rien à télécharger : la répartition n’est pas calculable (étapes 1 et 2) et aucun correcteur n’est coché à l’étape 5.');
+                return;
+            }
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `equipe_${sanitizeFileName(teamValue('courseName'))}_${sanitizeFileName(teamValue('evalName'))}.zip`;
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(() => { try { document.body.removeChild(link); URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+        }
+
+        // ----- Collègues en copie, mémorisés par sigle de cours
+        function loadColleaguesForCourse() {
+            const map = storageGet(COLLEGUES_STORAGE_KEY, {});
+            const course = teamValue('courseName').toUpperCase();
+            if (course && map[course] && !teamValue('colleagueEmails')) teamEl('colleagueEmails').value = map[course];
+        }
+        function saveColleaguesForCourse() {
+            const course = teamValue('courseName').toUpperCase();
+            if (!course) return;
+            const map = storageGet(COLLEGUES_STORAGE_KEY, {});
+            map[course] = teamValue('colleagueEmails');
+            storageSet(COLLEGUES_STORAGE_KEY, map);
+        }
+
+        // ----- Branchements
+        {
+            const on = (id, ev, fn) => { const el = teamEl(id); if (el) el.addEventListener(ev, fn); };
+            on('survPasteBtn', 'click', () => {
+                const text = teamValue('survPaste');
+                if (!text) return;
+                const accom = parseAccomRoomsFromInfoEmail(text);
+                const people = parsePeopleText(text);
+                for (const p of people) {
+                    const person = addSurveillant(p.name, p.email, 'Surveillant');
+                    const fixed = accom.find(a => a.email.toLowerCase() === p.email.toLowerCase());
+                    if (person && fixed && roomsOf(person).length === 0) setRoomsOf(person, [fixed.room]);
+                }
+                teamEl('survPaste').value = '';
+                renderSurveillance();
+                if (people.length === 0) alert('Aucune adresse courriel trouvée dans le texte collé.');
+            });
+            on('survAddBtn', 'click', () => {
+                const name = teamValue('survAddName'), email = teamValue('survAddEmail');
+                if (!name && !email) return;
+                addSurveillant(name, email, teamValue('survAddRole') || 'Surveillant');
+                teamEl('survAddName').value = ''; teamEl('survAddEmail').value = '';
+                renderSurveillance();
+            });
+            on('survAutoBtn', 'click', autoAssignSurveillants);
+            on('survCopyBtn', 'click', async () => {
+                renderSurveillance();
+                const text = buildRoomSummary();
+                if (!text) { alert('La répartition n’est pas encore calculable (étapes 1 et 2).'); return; }
+                try { await navigator.clipboard.writeText(text); alert('Résumé copié : collez-le dans votre courriel.'); }
+                catch (e) { window.prompt('Copiez le résumé :', text); }
+            });
+            for (const id of ['survThreshold', 'survOffset', 'numberingStart']) on(id, 'input', scheduleSurveillanceRender);
+            on('numberingResetPerRoom', 'change', scheduleSurveillanceRender);
+            on('colleagueEmails', 'change', saveColleaguesForCourse);
+            on('courseName', 'change', loadColleaguesForCourse);
+            on('courseName', 'input', loadColleaguesForCourse);
+            on('corrPasteBtn', 'click', () => {
+                const people = parsePeopleText(teamValue('corrPaste'));
+                for (const p of people) addCorrecteur(p.name, p.email);
+                saveCorrecteurs();
+                teamEl('corrPaste').value = '';
+                renderCorrection();
+                if (people.length === 0) alert('Aucune adresse courriel trouvée dans le texte collé.');
+            });
+            on('corrSolutions', 'change', e => { solutionsFile = (e.target.files && e.target.files[0]) || null; renderCorrNotes(); });
+            on('teamOnlyBtn', 'click', () => { downloadTeamOnly().catch(err => alert('Erreur : ' + err.message)); });
+
+            // Recalcul de la répartition dès que les étapes 1 à 3 changent
+            for (const fnName of ['renderRoomsUI', 'renderAccomRoomsUI', 'renderVerification']) {
+                const original = window[fnName];
+                if (typeof original === 'function') {
+                    window[fnName] = function (...args) { const r = original.apply(this, args); scheduleSurveillanceRender(); return r; };
+                }
+            }
+            renderCorrection();
         }
 
         // Rendu initial des salles d'accommodement et de la vérification (après la déclaration de tout l'état)
