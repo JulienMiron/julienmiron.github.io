@@ -28,7 +28,7 @@ Toute adresse, tout nom et tout réglage viennent de la fiche, jamais de ce fich
     `solutions.pdf`, et au besoin `deroulement.txt` copié de Brio, qui a priorité sur le courriel de MAT Examens)
   - `<Session>/<Dossier>/2-sorties/` : écrit par la tâche (`journal.txt`, `accommodements.xlsx`,
     `Recapitulatif_etudiants.xlsx`, `Impression_<LOCAL>[_partieN].pdf`, listes de présence, `Plan_surveillance.xlsx`,
-    `Heures_correction.xlsx`)
+    `Repartition_correction.xlsx`)
 - Dépôt `JulienMiron/julienmiron.github.io` : `apps/PDFExamens/auto/generer_places.py` et `impression_par_local.py`.
 - Dépôt `JulienMiron/Global` : sources des examens (`<COURS>/Examens/*.tex`) et estimations de difficulté
   (`<COURS>/Examens/Difficulte/`).
@@ -40,8 +40,7 @@ découpés par `impression_par_local.py --max-mo 6`.
 
 Une ligne par action : `AAAA-MM-JJ HH:MM | CODE | détail`. Le relire au complet, ajouter les lignes, réécrire le
 fichier (`conflictBehavior: replace`). Codes : `DOSSIER`, `CORR_DISPO`, `INFO_LU`, `ENTREES_MANQUANTES`,
-`PLACES`, `ETUDIANTS`, `SURVEILLANCE`, `CORRECTION`, `VEILLE`, `JOUR`, `SUIVI_CORR`, `HEURES_RELANCE`,
-`HEURES_PAIE`, `TERMINE`, `ARRET`, `REFAIT`. Pour chaque brouillon, noter son sujet exact et son id.
+`PLACES`, `ETUDIANTS`, `SURVEILLANCE`, `CORRECTION`, `VEILLE`, `JOUR`, `TERMINE`, `ARRET`, `REFAIT`. Pour chaque brouillon, noter son sujet exact et son id.
 
 ## Déroulement d'un passage
 
@@ -118,10 +117,10 @@ Brouillons :
 Écrire `2-sorties/Plan_surveillance.xlsx`. Journal `SURVEILLANCE`.
 
 ### Étape 7 — Correction (à J − 3, ou dès que `solutions.pdf` est là si l'examen est plus proche)
-Correcteurs disponibles (réponses de l'étape 1, sinon colonne Disponible de la fiche). Lire l'examen
+Sujet du brouillon : « Correction <cours> – <examen> » (les tâches de suivi le reconnaissent). Correcteurs disponibles (réponses de l'étape 1, sinon colonne Disponible de la fiche). Lire l'examen
 (`examen.pdf`, ou la source .tex dans `Global`) : liste des questions et sous-questions avec leurs points.
 Proposer une répartition qui équilibre la charge en heures, d'après les estimations de difficulté de `Global` et
-les heures réelles des examens précédents (`Heures_correction.xlsx` des dossiers antérieurs) ; une question entière
+les heures réelles des examens précédents (courriels « Heures de correction » envoyés à la paie, dans les Éléments envoyés) ; une question entière
 par correcteur de préférence. Brouillon groupé (À : correcteurs ; Cc : collègue) au format de Julien :
 « Vous corrigez l'<examen> de <cours>, qui a lieu le <date>. Vous trouverez en pièce jointe les solutions…
 Merci de corriger <copies> copies des questions indiquées plus bas et de m'écrire avant de poursuivre la correction.
@@ -140,13 +139,11 @@ Journal `VEILLE`.
 ### Étape 9 — Jour de l'examen (J)
 Notification courte : par local, heure, surveillants, effectif. Journal `JOUR`.
 
-### Étape 10 — Suivi de la correction (J + 1 à fin)
-- Réponses des correcteurs (« 30 copies », questions) : les signaler.
-- Heures : relever dans leurs courriels les heures déclarées ; tenir `2-sorties/Heures_correction.xlsx`
-  (Nom, Courriel, Questions, Heures, Source). À J + 10, brouillon de relance à ceux qui n'ont rien déclaré
-  (`HEURES_RELANCE`, une seule fois).
-- Toutes les heures connues : brouillon à l'adresse « Paie » de la fiche : heures par correcteur et total
-  (`HEURES_PAIE`), puis `TERMINE`.
+### Étape 10 — Après l'examen
+Le suivi de la correction (lots de 30 copies, relances, heures) et l'envoi des heures à la paie sont faits par
+les tâches existantes « Suivi de la correction » et « Envoi hebdomadaire des heures à Catherine », qui partent du
+courriel « Correction <cours> – <examen> » de l'étape 7 une fois envoyé par Julien. Ne rien faire de ces sujets ici.
+Quand le courriel de l'étape 7 est envoyé et que la date de l'examen est passée : journal `TERMINE`.
 
 ## Notification
 
