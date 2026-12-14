@@ -77,6 +77,8 @@ main{max-width:760px;margin:0 auto;padding:0 16px 48px}
 <input id="nom" maxlength="16" autocomplete="nickname" placeholder="Ex. : Léa">
 <div class="row"><button class="btn" data-act="creer" disabled>Créer une partie</button></div>
 <div class="row"><input id="code" maxlength="4" placeholder="Code (ex. KZPT)" autocapitalize="characters" style="text-transform:uppercase"><button class="btn teal" data-act="rejoindre" disabled>Rejoindre</button></div>
+<p class="muted" style="margin-bottom:0">Sur l'ordinateur branché à la télé (pas besoin de nom) :</p>
+<div class="row"><button class="btn alt" data-act="ecran" disabled>Nouvelle salle sur cet écran</button><button class="btn alt" data-act="ecran-voir" disabled>Afficher la salle du code</button></div>
 <p class="err" id="msg">Connexion au jeu…</p>
 </div>
 <div class="etapes"><div><b>1. Dessine</b>Ta consigne secrète, avec ton doigt.</div><div><b>2. Bluffe</b>Invente un faux titre pour le dessin des autres.</div><div><b>3. Devine</b>Trouve le vrai titre parmi les mensonges.</div></div>
@@ -106,6 +108,11 @@ main{max-width:760px;margin:0 auto;padding:0 16px 48px}
 .classement li:first-child{background:var(--sun);color:#22183d}
 .classement .sc{margin-inline-start:auto;font-family:Fredoka;font-size:20px}
 .attente{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.attente span{border:2px dashed var(--soft);border-radius:999px;padding:2px 10px;font-size:14px}
+.tv{font-size:22px}.tv main,.tv header{max-width:1500px}.tv h2{font-size:clamp(36px,4vw,60px)}.tv .res h3{font-size:28px}.tv .res p{font-size:20px}
+.grille{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}@media(min-width:900px){.grille{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tv .dessin{max-width:none;max-height:72vh;width:auto;aspect-ratio:1;margin:0}
+.gros{font:700 clamp(72px,12vw,170px)/1 Fredoka,sans-serif;letter-spacing:.12em;background:var(--sun);color:#22183d;border:4px solid var(--line);border-radius:24px;box-shadow:8px 8px 0 var(--line);padding:16px 28px;display:inline-block;margin:10px 0 18px}
+.liste-tv{display:grid;gap:12px;padding-inline-start:1.4em;font:600 clamp(22px,2.4vw,34px)/1.2 Fredoka,sans-serif}.liste-tv li{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:10px 16px}
 .barre{height:14px;border:3px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:10px 0}.barre i{display:block;height:100%;background:var(--teal);transition:width .4s}
 </style>
 
@@ -144,7 +151,7 @@ let store={};try{store=JSON.parse(localStorage.getItem('gribouille')||'{}')}catc
 const sauver=()=>{try{localStorage.setItem('gribouille',JSON.stringify(store))}catch(e){}};
 if(!store.id){store.id=rid(10);sauver()}
 let moi=store.id;
-let db=null,code=null,unsubs=[],cle='',avance='';
+let tv=false,db=null,code=null,unsubs=[],cle='',avance='';
 const S={partie:null,charge:false,joueurs:[],dessins:[],titres:[],votes:[]};
 
 function accueil(){
@@ -152,15 +159,15 @@ function accueil(){
   app.innerHTML=ACCUEIL;
   $('#nom').value=store.nom||'';
   if(store.code)$('#code').value=store.code;
-  app.querySelectorAll('[data-act=creer],[data-act=rejoindre]').forEach(b=>b.disabled=!db);
+  app.querySelectorAll('[data-act=creer],[data-act=rejoindre],[data-act=ecran],[data-act=ecran-voir]').forEach(b=>b.disabled=!db);
   $('#msg').textContent=db?'':'Connexion au jeu…';
 }
 accueil();
 const tm=setTimeout(()=>{if(!db){const m=$('#msg');if(m)m.textContent="Impossible de joindre le serveur du jeu. Vérifie la configuration Firebase (config.js) et ta connexion Internet."}},10000);
 claude.use('db').then(d=>{clearTimeout(tm);db=d;if(d&&window.__uid)moi=window.__uid;const m=$('#msg');
   if(!d){if(m)m.textContent="Impossible de joindre le serveur du jeu. Vérifie la configuration Firebase (config.js) et ta connexion Internet.";return}
-  app.querySelectorAll('[data-act=creer],[data-act=rejoindre]').forEach(b=>b.disabled=false);if(m)m.textContent='';
-  if(store.code&&store.reprendre)entrer(store.code);
+  app.querySelectorAll('[data-act=creer],[data-act=rejoindre],[data-act=ecran],[data-act=ecran-voir]').forEach(b=>b.disabled=false);if(m)m.textContent='';
+  if(store.code&&store.reprendre)entrer(store.code,!!store.tv);
 });
 
 const P=()=>`parties/${code}`;
@@ -194,9 +201,24 @@ async function rejoindreSalle(c,n){
   const j=await db.doc(`parties/${c}/joueurs/${moi}`).get();
   const couleur=j.exists?j.data().couleur:COULEURS[hash(moi+c)%COULEURS.length];
   await db.doc(`parties/${c}/joueurs/${moi}`).set({pid:moi,nom:n,couleur,t:j.exists?j.data().t:Date.now()});
-  entrer(c);
+  const ps=await db.doc('parties/'+c).get();
+  if(ps.exists&&ps.data().ecran&&ps.data().hote===ps.data().ecran)await db.doc('parties/'+c).update({hote:moi});
+  entrer(c,false);
 }
-function entrer(c){
+async function creerEcran(){
+  $('#msg').textContent='Création…';
+  let c='';for(let i=0;i<5;i++){c=Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[b%24]).join('');const s=await db.doc('parties/'+c).get();if(!s.exists)break}
+  try{await db.doc('parties/'+c).set({code:c,hote:moi,ecran:moi,phase:'lobby',manche:0,tour:0,ordre:[],consignes:{},utilisees:[],nbManches:2,mancheDebut:1,cree:Date.now()});entrer(c,true)}
+  catch(e){$('#msg').textContent="Oups, la salle n'a pas pu être créée. Réessaie."}
+}
+async function voirEcran(){
+  const c=$('#code').value.trim().toUpperCase();
+  if(!/^[A-Z]{4}$/.test(c)){$('#msg').textContent='Écris le code de 4 lettres de la salle à afficher.';$('#code').focus();return}
+  const s=await db.doc('parties/'+c).get();if(!s.exists){$('#msg').textContent='Aucune partie avec ce code.';return}
+  entrer(c,true);
+}
+function entrer(c,ecr){
+  tv=!!ecr;document.body.classList.toggle('tv',tv);store.tv=tv;
   code=c;store.code=c;store.reprendre=true;sauver();S.charge=false;S.partie=null;S.joueurs=[];S.dessins=[];S.titres=[];S.votes=[];cle='';
   salle.innerHTML=`Salle <b>${esc(c)}</b><button class="lien" data-act="quitter">Quitter</button>`;
   app.innerHTML='<div class="card"><h2>Connexion à la salle…</h2></div>';
@@ -246,12 +268,51 @@ const boutonHote=(txt)=>estHote()?`<div class="row" style="margin-top:14px"><but
 const relais=()=>!estHote()&&S.partie.phase!=='lobby'?`<p><button class="lien" data-act="relais">L'hôte est parti? Prendre le relais</button></p>`:'';
 function ecran(k,html){if(k!==cle){cle=k;app.innerHTML=`<div class="card">${html}<div id="dyn"></div><div id="pied"></div></div>`;if(k.startsWith('dessiner'))toile()}}
 
+function revHtml(r,a){
+  const ordreRes=r.opts.slice().sort((x,y)=>(x.vrai-y.vrai)||(x.votants.length-y.votants.length));
+  return `<div class="stack">${ordreRes.map(x=>`<div class="res${x.vrai?' vrai':''}"><h3>${esc(x.texte)}</h3><p>${x.vrai?'✔ La vraie consigne':'Inventé par '+x.auteurs.map(id=>esc(nomDe(id))).join(' et ')}${!x.vrai&&x.votants.length?` · <span class="pts">+${500*x.votants.length}</span>`:''}</p><p>${x.votants.length?'Choisi par '+x.votants.map(id=>esc(nomDe(id))).join(', ')+(x.vrai?` · <span class="pts">+1000 chacun, +${500*x.votants.length} pour ${esc(nomDe(a))}</span>`:''):'Personne n\'a choisi ce titre'}</p></div>`).join('')}</div>`;
+}
+function rendreTV(){
+  const p=S.partie,m=p.manche,o=p.ordre||[],dyn=()=>$('#dyn'),url=esc(location.host+location.pathname.replace(/index\.html$/,''));
+  if(p.phase==='lobby'){
+    ecran('tv-lobby',`<div class="grille"><div><h2>Joue avec ton téléphone!</h2><p>Va sur <b>${url}</b>, écris ton nom, puis le code :</p><div class="gros">${esc(code)}</div><p class="muted">Le premier joueur arrivé devient l'hôte et lance la partie sur son téléphone.</p></div><div><h3>Joueurs</h3></div></div>`);
+    dyn().innerHTML=`<ul class="joueurs">${S.joueurs.slice().sort((a,b)=>a.t-b.t).map(j=>`<li>${pastille(j.pid)}${esc(j.nom)}${j.pid===p.hote?' ★':''}</li>`).join('')}</ul><p class="muted">${S.joueurs.length} joueur${S.joueurs.length>1?'s':''} · il en faut au moins 3</p>`;return;
+  }
+  if(p.phase==='dessin'){
+    ecran('tv-dessin|'+m,`<h2>Tout le monde dessine!</h2><p>Manche ${m-p.mancheDebut+1} sur ${p.nbManches}. Chacun regarde sa consigne secrète sur son téléphone.</p>`);
+    dyn().innerHTML=attente(o,id=>dessinDe(m,id));return;
+  }
+  const a=o[p.tour],d=dessinDe(m,a),img=d&&imgOk(d.img)?`<img class="dessin" src="${esc(d.img)}" alt="Dessin de ${esc(nomDe(a))}">`:'';
+  const gauche=`<div><p class="muted">Dessin ${p.tour+1} sur ${o.length} · par <b>${esc(nomDe(a))}</b></p>${img}</div>`;
+  const r=resultat(m,a);
+  if(p.phase==='titres'){
+    ecran('tv-titres|'+m+'|'+p.tour,`<div class="grille">${gauche}<div><h2>Qu'est-ce que c'est?</h2><p>Sur votre téléphone, inventez un faux titre assez crédible pour tromper les autres.</p><div id="dyn2"></div></div></div>`);
+    $('#dyn2').innerHTML=attente(o.filter(id=>id!==a),id=>titreDe(m,a,id));return;
+  }
+  if(p.phase==='vote'&&r){
+    const opts=melange(r.opts,code+m+a);
+    ecran('tv-vote|'+m+'|'+p.tour+'|'+opts.length,`<div class="grille">${gauche}<div><h2>Quel est le vrai titre?</h2><ol class="liste-tv">${opts.map(x=>`<li>${esc(x.texte)}</li>`).join('')}</ol><p>Votez sur votre téléphone.</p><div id="dyn2"></div></div></div>`);
+    $('#dyn2').innerHTML=attente(o.filter(id=>id!==a),id=>voteDe(m,a,id));return;
+  }
+  if(p.phase==='revelation'&&r){
+    ecran('tv-rev|'+m+'|'+p.tour,`<div class="grille">${gauche}<div><h2>Et la vérité est…</h2><div id="dyn2"></div></div></div>`);
+    $('#dyn2').innerHTML=revHtml(r,a);
+    dyn().innerHTML=`<h3 style="margin-top:24px">Classement</h3>${classement()}`;return;
+  }
+  if(p.phase==='scores'||p.phase==='fin'){
+    const sc=scores(),gag=sc.filter(x=>x.s===sc[0].s&&x.s>0);
+    ecran('tv-'+p.phase+'|'+m,p.phase==='fin'?`<h2>${gag.length?'Bravo '+gag.map(x=>esc(nomDe(x.pid))).join(' et ')+'!':'Partie terminée!'}</h2>`:`<h2>Fin de la manche ${m-p.mancheDebut+1}</h2>`);
+    dyn().innerHTML=classement();return;
+  }
+  ecran('tv-att','<h2>Un instant…</h2>');
+}
 function rendre(){
   if(!code)return;const p=S.partie;
   if(!S.charge)return;
   if(!p){ecran('absent','<h2>Partie introuvable</h2><p>Cette salle n\'existe plus.</p><button class="btn" data-act="quitter">Retour</button>');return}
   if(!S.joueurs.some(j=>j.pid===moi)&&S.joueurs.length){/* pas encore inscrit : on attend */}
   if(estHote())suite(false);
+  if(tv){rendreTV();return}
   const m=p.manche,o=p.ordre||[],dyn=()=>$('#dyn'),pied=()=>$('#pied');
   const joue=o.includes(moi);
   if(p.phase==='lobby'){
@@ -284,8 +345,7 @@ function rendre(){
   }
   if(p.phase==='revelation'&&r){
     ecran('rev|'+m+'|'+p.tour,entete+'<h2>Et la vérité est…</h2>');
-    const ordreRes=r.opts.slice().sort((x,y)=>(x.vrai-y.vrai)||(x.votants.length-y.votants.length));
-    dyn().innerHTML=`<div class="stack">${ordreRes.map(x=>`<div class="res${x.vrai?' vrai':''}"><h3>${esc(x.texte)}</h3><p>${x.vrai?'✔ La vraie consigne':'Inventé par '+x.auteurs.map(id=>esc(nomDe(id))).join(' et ')}${!x.vrai&&x.votants.length?` · <span class="pts">+${500*x.votants.length}</span>`:''}</p><p>${x.votants.length?'Choisi par '+x.votants.map(id=>esc(nomDe(id))).join(', ')+(x.vrai?` · <span class="pts">+1000 chacun, +${500*x.votants.length} pour ${esc(nomDe(a))}</span>`:''):'Personne n\'a choisi ce titre'}</p></div>`).join('')}</div><h3 style="margin-top:18px">Classement</h3>${classement()}`;
+    dyn().innerHTML=revHtml(r,a)+`<h3 style="margin-top:18px">Classement</h3>${classement()}`;
     pied().innerHTML=boutonHote(p.tour+1<o.length?'Dessin suivant':'Voir les scores')+relais();return;
   }
   if(p.phase==='scores'){
@@ -328,7 +388,9 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,p=S.partie;
   if(act==='creer')creer();
   else if(act==='rejoindre')rejoindre();
-  else if(act==='quitter'){store.reprendre=false;sauver();accueil()}
+  else if(act==='ecran')creerEcran();
+  else if(act==='ecran-voir')voirEcran();
+  else if(act==='quitter'){store.reprendre=false;store.tv=false;tv=false;document.body.classList.remove('tv');sauver();accueil()}
   else if(act==='lancer'){if(S.joueurs.length<3){$('#lmsg').textContent='Il faut au moins 3 joueurs.';return}nouvelleManche(true)}
   else if(act==='suite')suite(true);
   else if(act==='relais')maj({hote:moi});
