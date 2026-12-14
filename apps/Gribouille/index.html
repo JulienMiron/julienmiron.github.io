@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gribouille-moi ça!</title>
+<meta name="claude:search" content="Jeu de société de dessin multijoueur en français, joué chacun sur son téléphone avec un code de salle. Chaque joueur dessine une consigne loufoque, les autres inventent de faux titres, puis tout le monde essaie de trouver le vrai. Style autocollant coloré, jaune et corail. Semblable aux jeux de party de dessin et de bluff.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23ffcf3a'/%3E%3Cpath d='M10 30l4-10 6 6z' fill='%23ff5c5c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcf3a,#1c1533);--card:light-dark(#fffaf0,#2a2147);--ink:light-dark(#22183d,#fff6df);--soft:light-dark(#5b4f78,#c9bfe6);--coral:#ff5c5c;--teal:light-dark(#0f9e8e,#3fd6c3);--sun:#ffcf3a;--line:light-dark(#22183d,#fff6df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.btn,.logo{font-family:Fredoka,Nunito,sans-serif}
+h2{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0 0 8px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--line);padding:20px}
+.btn{font-size:18px;font-weight:600;border:3px solid var(--line);border-radius:14px;padding:10px 18px;min-height:48px;background:var(--coral);color:#fff;box-shadow:3px 3px 0 var(--line);cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}.btn.alt{background:var(--card);color:var(--ink)}.btn.teal{background:var(--teal);color:#fff}.btn:disabled{opacity:.5;cursor:default}
+input,select{font:inherit;font-size:16px;border:3px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;background:light-dark(#fff,#1c1533);color:var(--ink);width:100%}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.muted{color:var(--soft);font-size:15px}.err{color:var(--coral);font-weight:800;min-height:1.5em;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;max-width:760px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:700}
+.logo svg{width:34px;height:34px}
+#salle{font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center}
+#salle b{font-family:Fredoka;font-size:20px;letter-spacing:2px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:2px 10px}
+.lien{background:none;border:0;color:var(--ink);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:8px}
+</style>
+<header><div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="14" width="26" height="10" rx="3" transform="rotate(-35 20 20)" fill="#ff5c5c" stroke="currentColor" stroke-width="2.5"/><path d="M8 33l3-8 5 5z" fill="#ffcf3a" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg>Gribouille-moi ça!</div><div id="salle"></div></header>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:center}
+@media(min-width:640px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.hero svg{width:100%;height:auto;max-height:340px}
+.hero h1{font-size:clamp(34px,8vw,52px);line-height:1.05;margin:0 0 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>input{flex:1 1 140px;width:auto}
+.stack>*+*{margin-top:12px}
+.etapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:22px}
+.etapes div{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:14px}
+.etapes b{font-family:Fredoka;font-size:20px;display:block}
+</style>
+<main id="app">
+<section class="hero">
+<div>
+<h1>Dessine mal, mens bien, devine juste.</h1>
+<p>Chacun reçoit une consigne loufoque à dessiner sur son téléphone. Les autres inventent un faux titre pour ton dessin… puis tout le monde cherche le vrai. De 3 à 10 joueurs.</p>
+</div>
+<svg viewBox="0 0 320 260" role="img" aria-label="Un castor qui joue au hockey, dessiné au crayon">
+<rect x="18" y="16" width="284" height="226" rx="18" fill="#fffaf0" stroke="#22183d" stroke-width="4" transform="rotate(-2 160 130)"/>
+<ellipse cx="160" cy="214" rx="110" ry="14" fill="#cfeef3" stroke="#22183d" stroke-width="3"/>
+<path d="M98 190c-30-6-44-30-26-48" fill="none" stroke="#22183d" stroke-width="3"/>
+<ellipse cx="84" cy="176" rx="22" ry="34" transform="rotate(-30 84 176)" fill="#8a5a3b" stroke="#22183d" stroke-width="3"/>
+<path d="M70 160l24 30M66 176l22 18M80 152l20 28" stroke="#22183d" stroke-width="2"/>
+<ellipse cx="150" cy="150" rx="46" ry="54" fill="#b0784f" stroke="#22183d" stroke-width="3.5"/>
+<ellipse cx="150" cy="164" rx="26" ry="32" fill="#e8c39e" stroke="#22183d" stroke-width="2.5"/>
+<circle cx="150" cy="92" r="34" fill="#b0784f" stroke="#22183d" stroke-width="3.5"/>
+<circle cx="122" cy="66" r="9" fill="#b0784f" stroke="#22183d" stroke-width="3"/><circle cx="178" cy="66" r="9" fill="#b0784f" stroke="#22183d" stroke-width="3"/>
+<path d="M122 70q28-30 56 0v-10q-28-26-56 0z" fill="#ff5c5c" stroke="#22183d" stroke-width="3"/>
+<circle cx="138" cy="88" r="4.5" fill="#22183d"/><circle cx="162" cy="88" r="4.5" fill="#22183d"/>
+<ellipse cx="150" cy="100" rx="8" ry="6" fill="#22183d"/>
+<rect x="143" y="106" width="14" height="12" rx="2" fill="#fff" stroke="#22183d" stroke-width="2.5"/><path d="M150 106v12" stroke="#22183d" stroke-width="2"/>
+<path d="M190 140l52 56h26" fill="none" stroke="#22183d" stroke-width="7" stroke-linecap="round"/>
+<path d="M190 140l52 56h26" fill="none" stroke="#ffcf3a" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="200" cy="146" rx="12" ry="10" fill="#b0784f" stroke="#22183d" stroke-width="3"/>
+<ellipse cx="236" cy="214" rx="12" ry="5" fill="#22183d"/>
+<path d="M120 202h24M160 202h24" stroke="#22183d" stroke-width="6" stroke-linecap="round"/>
+<path d="M30 40q20-14 40 0M262 46q12-10 26 2" fill="none" stroke="#1fb5a3" stroke-width="3" stroke-linecap="round"/>
+</svg>
+</section>
+<div class="card stack" style="margin-top:20px">
+<label for="nom"><b>Ton nom</b></label>
+<input id="nom" maxlength="16" autocomplete="nickname" placeholder="Ex. : Léa">
+<div class="row"><button class="btn" data-act="creer" disabled>Créer une partie</button></div>
+<div class="row"><input id="code" maxlength="4" placeholder="Code (ex. KZPT)" autocapitalize="characters" style="text-transform:uppercase"><button class="btn teal" data-act="rejoindre" disabled>Rejoindre</button></div>
+<p class="err" id="msg">Connexion au jeu…</p>
+</div>
+<div class="etapes"><div><b>1. Dessine</b>Ta consigne secrète, avec ton doigt.</div><div><b>2. Bluffe</b>Invente un faux titre pour le dessin des autres.</div><div><b>3. Devine</b>Trouve le vrai titre parmi les mensonges.</div></div>
+</main>
+
+<style>
+.joueurs{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:12px 0;list-style:none}
+.joueurs li{border:2px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;display:flex;gap:8px;align-items:center;background:var(--card);font-weight:800}
+.pastille{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:inline-grid;place-items:center;font-family:Fredoka;font-size:14px;color:#22183d;flex:none}
+.consigne{font-family:Fredoka;font-size:clamp(22px,5.5vw,30px);line-height:1.15;background:var(--sun);color:#22183d;border:3px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0 12px}
+.toile{display:block;width:100%;max-width:480px;aspect-ratio:1;margin:0 auto;background:#fff;border:3px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair}
+.outils{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.coul{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.coul[aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--teal)}
+.outil{min-width:44px;height:44px;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 15px Nunito;cursor:pointer;padding:0 10px}
+.outil[aria-pressed=true]{background:var(--teal);color:#fff}
+.dessin{display:block;width:100%;max-width:420px;aspect-ratio:1;margin:8px auto 14px;border:3px solid var(--line);border-radius:14px;background:#fff;box-shadow:5px 5px 0 var(--line);transform:rotate(-1deg)}
+.choix{display:grid;gap:10px}
+.choix button{font:600 19px Fredoka;text-align:start;padding:12px 16px;min-height:52px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+.choix button:disabled{opacity:.45;cursor:default}
+.res{border:3px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.res.vrai{background:var(--teal);color:#fff}
+.res h3{margin:0 0 4px;font-size:20px}.res p{margin:2px 0;font-size:15px}
+.pts{font-family:Fredoka;font-weight:700;color:var(--coral)}.res.vrai .pts{color:#fff}
+.classement{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.classement li{display:flex;align-items:center;gap:10px;border:3px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);font-weight:800}
+.classement li:first-child{background:var(--sun);color:#22183d}
+.classement .sc{margin-inline-start:auto;font-family:Fredoka;font-size:20px}
+.attente{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.attente span{border:2px dashed var(--soft);border-radius:999px;padding:2px 10px;font-size:14px}
+.barre{height:14px;border:3px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:10px 0}.barre i{display:block;height:100%;background:var(--teal);transition:width .4s}
+</style>
+
+<script type="module">
+import {firebaseConfig} from './config.js';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getFirestore,doc,collection,getDoc,setDoc,updateDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+const claude={use:()=>new Promise(res=>{
+  if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('À_REMPLIR')){res(null);return}
+  try{
+    const fb=initializeApp(firebaseConfig),fs=getFirestore(fb),auth=getAuth(fb);
+    const wrap=s=>({exists:s.exists(),data:()=>s.data()});
+    const api={
+      doc:p=>({get:async()=>wrap(await getDoc(doc(fs,p))),set:d=>setDoc(doc(fs,p),d),update:d=>updateDoc(doc(fs,p),d),onSnapshot:(f,e)=>onSnapshot(doc(fs,p),s=>f(wrap(s)),e)}),
+      collection:p=>({onSnapshot:(f,e)=>onSnapshot(collection(fs,p),q=>f({docs:q.docs}),e)})
+    };
+    onAuthStateChanged(auth,u=>{if(u){window.__uid=u.uid;res(api)}});
+    signInAnonymously(auth).catch(()=>res(null));
+  }catch(e){res(null)}
+})};
+{
+const CONSIGNES=["Un castor qui joue au hockey","Une poutine qui fait du ski","Un orignal en pyjama","Un bonhomme de neige en vacances à la plage","Une poule astronaute","Un dragon qui a peur des souris","Une tortue de course","Un pingouin pompier","Une girafe dans un ascenseur","Un chat qui lit le journal","Une pizza qui prend un bain","Un robot qui tricote","Un escargot pressé","Une baleine dans une piscine","Un dinosaure à l'épicerie","Une vache en trottinette","Un fantôme qui a froid","Un hibou qui ne dort jamais","Une carotte superhéros","Un raton laveur cuisinier","Un ours à la cabane à sucre","Une banane timide","Un sapin de Noël qui danse","Un lapin chauffeur d'autobus","Une licorne chez le dentiste","Un poisson à vélo","Un crocodile qui se brosse les dents","Un éléphant pianiste","Un serpent qui fait des nœuds","Un nuage qui pleut des bonbons","Un extraterrestre qui fait son lavage","Un chien qui promène son maître","Une fourmi haltérophile","Un sandwich dans l'espace","Un mouton chez le coiffeur","Une pieuvre qui fait la vaisselle","Un volcan qui éternue","Une grenouille princesse","Un hérisson qui fait un câlin","Une citrouille qui chante","Un pirate qui a le mal de mer","Une sorcière en patins à roues alignées","Un roi qui a perdu sa couronne","Une momie au spa","Un vampire qui mange des carottes","Un cochon en parachute","Un poulet en tuque","Un kangourou facteur","Un panda qui fait du yoga","Une abeille qui fait la grasse matinée","Un camion de pompiers qui a soif","Un igloo avec une piscine","Une lune qui mange un biscuit","Un soleil avec des lunettes de soleil","Une chaussette perdue","Une sirène dans un lac gelé","Un caribou en planche à neige","Une chenille qui met ses souliers","Un hamster à bicyclette","Une tempête de spaghettis","Un magicien qui fait apparaître un brocoli","Un gâteau de fête qui s'enfuit","Un loup qui a peur du noir","Un perroquet qui présente la météo","Un chameau dans la neige","Une maison en fromage","Un renard qui joue aux cartes","Un concert de grenouilles","Un bébé dragon qui fait une crise","Un astronaute qui jardine","Un gorille ballerine","Un chien en traîneau à l'envers","Un dauphin qui fait ses devoirs","Un canard en imperméable","Un mammouth au dépanneur","Un écureuil qui cache ses noix dans une botte","Une montgolfière en forme de chat","Une souris qui soulève un éléphant","Un arbre qui va chez le coiffeur","Un ver de terre qui fait de la corde à danser"];
+const COULEURS=["#ff5c5c","#ffcf3a","#3fd6c3","#8fb8ff","#ff9ad5","#b7e36b","#ffa94d","#c4a7ff","#7fe0ff","#f4d3a1"];
+const app=document.getElementById('app'),salle=document.getElementById('salle');
+const ACCUEIL=app.innerHTML;
+const $=s=>app.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+const imgOk=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(s);
+function hash(s){let h=1779033703;for(const c of s)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;return h>>>0}
+function melange(arr,graine){const a=arr.slice();let t=hash(graine);const r=()=>{t+=0x6D2B79F5;let x=t;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let store={};try{store=JSON.parse(localStorage.getItem('gribouille')||'{}')}catch(e){}
+const sauver=()=>{try{localStorage.setItem('gribouille',JSON.stringify(store))}catch(e){}};
+if(!store.id){store.id=rid(10);sauver()}
+let moi=store.id;
+let db=null,code=null,unsubs=[],cle='',avance='';
+const S={partie:null,charge:false,joueurs:[],dessins:[],titres:[],votes:[]};
+
+function accueil(){
+  unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];code=null;cle='';salle.textContent='';
+  app.innerHTML=ACCUEIL;
+  $('#nom').value=store.nom||'';
+  if(store.code)$('#code').value=store.code;
+  app.querySelectorAll('[data-act=creer],[data-act=rejoindre]').forEach(b=>b.disabled=!db);
+  $('#msg').textContent=db?'':'Connexion au jeu…';
+}
+accueil();
+const tm=setTimeout(()=>{if(!db){const m=$('#msg');if(m)m.textContent="Impossible de joindre le serveur du jeu. Vérifie la configuration Firebase (config.js) et ta connexion Internet."}},10000);
+claude.use('db').then(d=>{clearTimeout(tm);db=d;if(d&&window.__uid)moi=window.__uid;const m=$('#msg');
+  if(!d){if(m)m.textContent="Impossible de joindre le serveur du jeu. Vérifie la configuration Firebase (config.js) et ta connexion Internet.";return}
+  app.querySelectorAll('[data-act=creer],[data-act=rejoindre]').forEach(b=>b.disabled=false);if(m)m.textContent='';
+  if(store.code&&store.reprendre)entrer(store.code);
+});
+
+const P=()=>`parties/${code}`;
+const nomDe=id=>(S.joueurs.find(j=>j.pid===id)||{}).nom||'?';
+const coulDe=id=>(S.joueurs.find(j=>j.pid===id)||{}).couleur||'#ddd';
+const pastille=id=>`<span class="pastille" style="background:${esc(coulDe(id))}">${esc(nomDe(id).slice(0,1).toUpperCase())}</span>`;
+const dessinDe=(m,a)=>S.dessins.find(d=>d.manche===m&&d.pid===a);
+const titreDe=(m,a,p)=>S.titres.find(t=>t.manche===m&&t.artiste===a&&t.auteur===p);
+const voteDe=(m,a,p)=>S.votes.find(v=>v.manche===m&&v.artiste===a&&v.votant===p);
+const estHote=()=>S.partie&&S.partie.hote===moi;
+
+async function nomValide(){const n=$('#nom').value.trim();if(!n){$('#msg').textContent='Écris ton nom d\'abord.';$('#nom').focus();return null}store.nom=n;sauver();return n}
+async function creer(){
+  const n=await nomValide();if(!n)return;
+  $('#msg').textContent='Création…';
+  let c='';for(let i=0;i<5;i++){c=Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[b%24]).join('');const s=await db.doc('parties/'+c).get();if(!s.exists)break}
+  try{
+    await db.doc('parties/'+c).set({code:c,hote:moi,phase:'lobby',manche:0,tour:0,ordre:[],consignes:{},utilisees:[],nbManches:2,mancheDebut:1,cree:Date.now()});
+    await rejoindreSalle(c,n);
+  }catch(e){$('#msg').textContent="Oups, la partie n'a pas pu être créée. Réessaie."}
+}
+async function rejoindre(){
+  const n=await nomValide();if(!n)return;
+  const c=$('#code').value.trim().toUpperCase();
+  if(!/^[A-Z]{4}$/.test(c)){$('#msg').textContent='Le code a 4 lettres.';return}
+  $('#msg').textContent='Recherche de la partie…';
+  try{const s=await db.doc('parties/'+c).get();if(!s.exists){$('#msg').textContent='Aucune partie avec ce code.';return}await rejoindreSalle(c,n)}
+  catch(e){$('#msg').textContent="Impossible de rejoindre cette partie."}
+}
+async function rejoindreSalle(c,n){
+  const j=await db.doc(`parties/${c}/joueurs/${moi}`).get();
+  const couleur=j.exists?j.data().couleur:COULEURS[hash(moi+c)%COULEURS.length];
+  await db.doc(`parties/${c}/joueurs/${moi}`).set({pid:moi,nom:n,couleur,t:j.exists?j.data().t:Date.now()});
+  entrer(c);
+}
+function entrer(c){
+  code=c;store.code=c;store.reprendre=true;sauver();S.charge=false;S.partie=null;S.joueurs=[];S.dessins=[];S.titres=[];S.votes=[];cle='';
+  salle.innerHTML=`Salle <b>${esc(c)}</b><button class="lien" data-act="quitter">Quitter</button>`;
+  app.innerHTML='<div class="card"><h2>Connexion à la salle…</h2></div>';
+  unsubs.push(db.doc(P()).onSnapshot(s=>{S.partie=s.exists?s.data():null;S.charge=true;rendre()},()=>{S.charge=true;rendre()}));
+  for(const k of['joueurs','dessins','titres','votes'])unsubs.push(db.collection(`${P()}/${k}`).onSnapshot(q=>{S[k]=q.docs.map(d=>d.data());rendre()},()=>{}));
+}
+function maj(patch){return db.doc(P()).update(patch)}
+function avancer(k,patch){if(avance===k)return;avance=k;maj(patch).catch(()=>{avance=''})}
+
+function nouvelleManche(debut){
+  const p=S.partie;const ids=melange(S.joueurs.sort((a,b)=>a.t-b.t).map(j=>j.pid),rid(6));
+  let util=(p.utilisees||[]).slice();let libres=CONSIGNES.filter(c=>!util.includes(c));
+  if(libres.length<ids.length){util=[];libres=CONSIGNES.slice()}
+  libres=melange(libres,rid(6));const consignes={};ids.forEach((id,i)=>{consignes[id]=libres[i];util.push(libres[i])});
+  const patch={phase:'dessin',manche:p.manche+1,tour:0,ordre:ids,consignes,utilisees:util};
+  if(debut){patch.mancheDebut=p.manche+1;patch.nbManches=Number(($('#nb')||{}).value||p.nbManches||2)}
+  avancer('manche'+(p.manche+1),patch);
+}
+function suite(forcer){
+  const p=S.partie;if(!p)return;const m=p.manche,o=p.ordre||[],k=p.phase+'|'+m+'|'+p.tour+(forcer?'f':'');
+  if(p.phase==='dessin'){const ok=o.filter(id=>dessinDe(m,id));if(forcer||ok.length===o.length){if(!ok.length)return;avancer(k,{phase:'titres',tour:0,ordre:ok})}}
+  else if(p.phase==='titres'){const a=o[p.tour];if(forcer||o.every(id=>id===a||titreDe(m,a,id)))avancer(k,{phase:'vote'})}
+  else if(p.phase==='vote'){const a=o[p.tour];if(forcer||o.every(id=>id===a||voteDe(m,a,id)))avancer(k,{phase:'revelation'})}
+  else if(p.phase==='revelation'&&forcer){avancer(k,p.tour+1<o.length?{phase:'titres',tour:p.tour+1}:{phase:'scores'})}
+  else if(p.phase==='scores'&&forcer){m-p.mancheDebut+1<p.nbManches?nouvelleManche(false):avancer(k,{phase:'fin'})}
+}
+
+function resultat(m,a){
+  const d=dessinDe(m,a);if(!d)return null;const vk=norm(d.consigne);
+  const opts=[{key:vk,texte:d.consigne,vrai:true,auteurs:[a],votants:[]}];
+  for(const t of S.titres)if(t.manche===m&&t.artiste===a){const k=norm(t.texte);if(!k||k===vk)continue;let o=opts.find(x=>x.key===k);if(!o)opts.push(o={key:k,texte:t.texte,vrai:false,auteurs:[],votants:[]});o.auteurs.push(t.auteur)}
+  const gains={};const g=(id,n)=>gains[id]=(gains[id]||0)+n;
+  for(const v of S.votes)if(v.manche===m&&v.artiste===a&&v.votant!==a){const o=opts.find(x=>x.key===v.choix);if(!o)continue;o.votants.push(v.votant);
+    if(o.vrai){g(v.votant,1000);g(a,500)}else o.auteurs.forEach(x=>{if(x!==v.votant)g(x,500)})}
+  return{opts,gains,d};
+}
+function scores(){
+  const p=S.partie,sc={};S.joueurs.forEach(j=>sc[j.pid]=0);
+  for(const d of S.dessins){if(d.manche<p.mancheDebut||d.manche>p.manche)continue;
+    if(d.manche===p.manche&&!['scores','fin'].includes(p.phase)){const i=(p.ordre||[]).indexOf(d.pid);if(i<0||i>p.tour||(i===p.tour&&p.phase!=='revelation'))continue}
+    const r=resultat(d.manche,d.pid);for(const id in r.gains)sc[id]=(sc[id]||0)+r.gains[id]}
+  return S.joueurs.map(j=>({pid:j.pid,s:sc[j.pid]||0})).sort((a,b)=>b.s-a.s);
+}
+const classement=()=>`<ol class="classement">${scores().map(x=>`<li>${pastille(x.pid)}${esc(nomDe(x.pid))}${x.pid===moi?' (toi)':''}<span class="sc">${x.s}</span></li>`).join('')}</ol>`;
+function attente(ids,fait){const r=ids.filter(id=>!fait(id));const n=ids.length-r.length;return`<div class="barre"><i style="width:${ids.length?n/ids.length*100:0}%"></i></div><p class="muted">${n} sur ${ids.length}${r.length?' — on attend :':''}</p><div class="attente">${r.map(id=>`<span>${esc(nomDe(id))}</span>`).join('')}</div>`}
+const boutonHote=(txt)=>estHote()?`<div class="row" style="margin-top:14px"><button class="btn" data-act="suite">${txt}</button></div>`:'';
+const relais=()=>!estHote()&&S.partie.phase!=='lobby'?`<p><button class="lien" data-act="relais">L'hôte est parti? Prendre le relais</button></p>`:'';
+function ecran(k,html){if(k!==cle){cle=k;app.innerHTML=`<div class="card">${html}<div id="dyn"></div><div id="pied"></div></div>`;if(k.startsWith('dessiner'))toile()}}
+
+function rendre(){
+  if(!code)return;const p=S.partie;
+  if(!S.charge)return;
+  if(!p){ecran('absent','<h2>Partie introuvable</h2><p>Cette salle n\'existe plus.</p><button class="btn" data-act="quitter">Retour</button>');return}
+  if(!S.joueurs.some(j=>j.pid===moi)&&S.joueurs.length){/* pas encore inscrit : on attend */}
+  if(estHote())suite(false);
+  const m=p.manche,o=p.ordre||[],dyn=()=>$('#dyn'),pied=()=>$('#pied');
+  const joue=o.includes(moi);
+  if(p.phase==='lobby'){
+    ecran('lobby'+estHote(),`<h2>La salle ${esc(code)} est ouverte!</h2><p>Les autres joueurs entrent le code <b>${esc(code)}</b> sur leur téléphone.</p>`+(estHote()?`<label for="nb"><b>Nombre de manches</b></label><select id="nb"><option value="1">1 manche</option><option value="2" selected>2 manches</option><option value="3">3 manches</option></select><div class="row" style="margin-top:14px"><button class="btn" data-act="lancer">Lancer la partie</button></div><p class="err" id="lmsg"></p>`:'<p class="muted">L\'hôte lancera la partie quand tout le monde sera là.</p>'));
+    dyn().innerHTML=`<ul class="joueurs">${S.joueurs.sort((a,b)=>a.t-b.t).map(j=>`<li>${pastille(j.pid)}${esc(j.nom)}${j.pid===p.hote?' ★':''}</li>`).join('')}</ul><p class="muted">${S.joueurs.length} joueur${S.joueurs.length>1?'s':''} · il en faut au moins 3</p>`;
+    return;
+  }
+  if(p.phase==='dessin'){
+    const fait=!!dessinDe(m,moi);
+    if(joue&&!fait){ecran('dessiner|'+m,`<p class="muted">Manche ${m-p.mancheDebut+1} sur ${p.nbManches} · ta consigne secrète :</p><div class="consigne">${esc((p.consignes||{})[moi])}</div><canvas class="toile" id="toile" width="480" height="480" aria-label="Zone de dessin"></canvas><div class="outils" id="outils"></div><div class="row" style="justify-content:center"><button class="btn" data-act="envoyer-dessin">J'ai fini!</button></div><p class="err" id="dmsg"></p>`);return}
+    ecran('dessin-att|'+m+joue,joue?'<h2>Beau travail!</h2><p>On attend que les autres finissent leur chef-d\'œuvre.</p>':'<h2>Tu joueras à la prochaine manche</h2><p>Les autres dessinent en ce moment.</p>');
+    dyn().innerHTML=attente(o,id=>dessinDe(m,id));pied().innerHTML=boutonHote('Passer aux titres sans les retardataires')+relais();return;
+  }
+  const a=o[p.tour],d=dessinDe(m,a),img=d&&imgOk(d.img)?`<img class="dessin" src="${esc(d.img)}" alt="Dessin de ${esc(nomDe(a))}">`:'';
+  const entete=`<p class="muted">Dessin ${p.tour+1} sur ${o.length} · par <b>${esc(nomDe(a))}</b></p>${img}`;
+  if(p.phase==='titres'){
+    const fait=!!titreDe(m,a,moi);
+    if(joue&&a!==moi&&!fait){ecran('titre|'+m+'|'+p.tour,`${entete}<label for="titre"><b>Invente un titre qui pourrait tromper les autres</b></label><div class="row" style="margin-top:8px"><input id="titre" maxlength="60" placeholder="Ex. : Un hamster qui fait du karaté"><button class="btn" data-act="envoyer-titre">Envoyer</button></div><p class="err" id="tmsg"></p>`);return}
+    ecran('titre-att|'+m+'|'+p.tour+fait,entete+(a===moi?'<h2>C\'est ton dessin!</h2><p>Les autres inventent de faux titres. Garde ton secret…</p>':'<h2>Titre envoyé!</h2><p>On attend les autres menteurs.</p>'));
+    dyn().innerHTML=attente(o.filter(id=>id!==a),id=>titreDe(m,a,id));pied().innerHTML=boutonHote('Passer au vote')+relais();return;
+  }
+  const r=resultat(m,a);
+  if(p.phase==='vote'){
+    const fait=voteDe(m,a,moi);
+    if(joue&&a!==moi&&!fait&&r){
+      const opts=melange(r.opts,code+m+a);
+      ecran('vote|'+m+'|'+p.tour,`${entete}<h2>Quel est le vrai titre?</h2><div class="choix">${opts.map(x=>`<button data-act="voter" data-k="${esc(x.key)}" ${x.auteurs.includes(moi)&&!x.vrai?'disabled':''}>${esc(x.texte)}${x.auteurs.includes(moi)&&!x.vrai?' (ton titre)':''}</button>`).join('')}</div>`);return}
+    ecran('vote-att|'+m+'|'+p.tour+!!fait,entete+(a===moi?'<h2>Ils votent!</h2><p>Croise les doigts pour qu\'ils te devinent.</p>':'<h2>Vote enregistré!</h2><p>On attend les autres.</p>'));
+    dyn().innerHTML=attente(o.filter(id=>id!==a),id=>voteDe(m,a,id));pied().innerHTML=boutonHote('Révéler maintenant')+relais();return;
+  }
+  if(p.phase==='revelation'&&r){
+    ecran('rev|'+m+'|'+p.tour,entete+'<h2>Et la vérité est…</h2>');
+    const ordreRes=r.opts.slice().sort((x,y)=>(x.vrai-y.vrai)||(x.votants.length-y.votants.length));
+    dyn().innerHTML=`<div class="stack">${ordreRes.map(x=>`<div class="res${x.vrai?' vrai':''}"><h3>${esc(x.texte)}</h3><p>${x.vrai?'✔ La vraie consigne':'Inventé par '+x.auteurs.map(id=>esc(nomDe(id))).join(' et ')}${!x.vrai&&x.votants.length?` · <span class="pts">+${500*x.votants.length}</span>`:''}</p><p>${x.votants.length?'Choisi par '+x.votants.map(id=>esc(nomDe(id))).join(', ')+(x.vrai?` · <span class="pts">+1000 chacun, +${500*x.votants.length} pour ${esc(nomDe(a))}</span>`:''):'Personne n\'a choisi ce titre'}</p></div>`).join('')}</div><h3 style="margin-top:18px">Classement</h3>${classement()}`;
+    pied().innerHTML=boutonHote(p.tour+1<o.length?'Dessin suivant':'Voir les scores')+relais();return;
+  }
+  if(p.phase==='scores'){
+    const fin=m-p.mancheDebut+1>=p.nbManches;
+    ecran('scores|'+m,`<h2>Fin de la manche ${m-p.mancheDebut+1}</h2>`);
+    dyn().innerHTML=classement();pied().innerHTML=boutonHote(fin?'Voir le gagnant':'Manche suivante')+relais();return;
+  }
+  if(p.phase==='fin'){
+    const sc=scores(),gag=sc.filter(x=>x.s===sc[0].s&&x.s>0);
+    ecran('fin|'+m,`<h2>${gag.length?'Bravo '+gag.map(x=>esc(nomDe(x.pid))).join(' et ')+'!':'Partie terminée!'}</h2><p>Le meilleur menteur-devineur de la salle.</p>`);
+    dyn().innerHTML=classement();pied().innerHTML=estHote()?'<div class="row" style="margin-top:14px"><button class="btn" data-act="rejouer">Rejouer avec les mêmes joueurs</button></div>':'<p class="muted">L\'hôte peut relancer une partie.</p>';return;
+  }
+  ecran('attente-'+p.phase,'<h2>Un instant…</h2>');
+}
+
+let traits=[],ctx,couleur='#22183d',taille=6;
+function toile(){
+  const c=$('#toile');ctx=c.getContext('2d');traits=[];couleur='#22183d';taille=6;
+  const pal=['#22183d','#ff5c5c','#ffcf3a','#1fb5a3','#3a7bff','#8a5a3b','#ff9ad5','#ffffff'];
+  $('#outils').innerHTML=pal.map(x=>`<button class="coul" data-act="coul" data-c="${x}" style="background:${x}" aria-label="Couleur ${x===('#ffffff')?'gomme blanche':x}" aria-pressed="${x===couleur}"></button>`).join('')+`<button class="outil" data-act="taille" data-t="6" aria-pressed="true">Fin</button><button class="outil" data-act="taille" data-t="16" aria-pressed="false">Gros</button><button class="outil" data-act="annuler">Annuler</button><button class="outil" data-act="effacer">Tout effacer</button>`;
+  redessiner();let cur=null;
+  const pt=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)/b.width*480,(e.clientY-b.top)/b.height*480]};
+  c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);cur={c:couleur,s:taille,p:[pt(e)]};traits.push(cur);trait(cur)});
+  c.addEventListener('pointermove',e=>{if(!cur)return;cur.p.push(pt(e));const n=cur.p.length;seg(cur,cur.p[n-2],cur.p[n-1])});
+  const fin=()=>{cur=null};c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin);
+}
+function seg(t,a,b){ctx.strokeStyle=t.c;ctx.lineWidth=t.s;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+function trait(t){if(t.p.length===1){ctx.fillStyle=t.c;ctx.beginPath();ctx.arc(t.p[0][0],t.p[0][1],t.s/2,0,7);ctx.fill();return}for(let i=1;i<t.p.length;i++)seg(t,t.p[i-1],t.p[i])}
+function redessiner(){ctx.fillStyle='#fff';ctx.fillRect(0,0,480,480);traits.forEach(trait)}
+
+app.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='titre')envoyerTitre();else if(e.target.id==='code')rejoindre();else if(e.target.id==='nom'&&$('#code').value.trim())rejoindre()});
+async function envoyerTitre(){
+  const p=S.partie,i=$('#titre'),t=i.value.trim(),a=p.ordre[p.tour],d=dessinDe(p.manche,a),msg=$('#tmsg');
+  if(!t){msg.textContent='Écris un titre!';return}
+  if(d&&norm(t)===norm(d.consigne)){msg.textContent='Wow, c\'est exactement la vraie réponse! Invente autre chose pour tromper les autres.';return}
+  msg.textContent='Envoi…';
+  try{await db.doc(`${P()}/titres/${p.manche}_${a}_${moi}`).set({manche:p.manche,artiste:a,auteur:moi,texte:t})}catch(e){msg.textContent='Envoi impossible, réessaie.'}
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,p=S.partie;
+  if(act==='creer')creer();
+  else if(act==='rejoindre')rejoindre();
+  else if(act==='quitter'){store.reprendre=false;sauver();accueil()}
+  else if(act==='lancer'){if(S.joueurs.length<3){$('#lmsg').textContent='Il faut au moins 3 joueurs.';return}nouvelleManche(true)}
+  else if(act==='suite')suite(true);
+  else if(act==='relais')maj({hote:moi});
+  else if(act==='rejouer')avancer('rejouer'+p.manche,{phase:'lobby'});
+  else if(act==='coul'){couleur=b.dataset.c;app.querySelectorAll('.coul').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  else if(act==='taille'){taille=+b.dataset.t;app.querySelectorAll('[data-act=taille]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  else if(act==='annuler'){traits.pop();redessiner()}
+  else if(act==='effacer'){traits=[];redessiner()}
+  else if(act==='envoyer-dessin'){
+    if(!traits.length){$('#dmsg').textContent='Dessine quelque chose d\'abord!';return}
+    b.disabled=true;$('#dmsg').textContent='Envoi du dessin…';
+    const t=document.createElement('canvas');t.width=t.height=360;const x=t.getContext('2d');x.drawImage($('#toile'),0,0,360,360);
+    let img=t.toDataURL('image/webp',0.8);if(!img.startsWith('data:image/webp'))img=t.toDataURL('image/jpeg',0.8);
+    try{await db.doc(`${P()}/dessins/${p.manche}_${moi}`).set({manche:p.manche,pid:moi,consigne:p.consignes[moi],img})}catch(err){b.disabled=false;$('#dmsg').textContent='Envoi impossible, réessaie.'}
+  }
+  else if(act==='envoyer-titre')envoyerTitre();
+  else if(act==='voter'){
+    const a=p.ordre[p.tour];app.querySelectorAll('[data-act=voter]').forEach(x=>x.disabled=true);
+    try{await db.doc(`${P()}/votes/${p.manche}_${a}_${moi}`).set({manche:p.manche,artiste:a,votant:moi,choix:b.dataset.k})}catch(err){app.querySelectorAll('[data-act=voter]').forEach(x=>x.disabled=false)}
+  }
+});
+}
+</script>
+</body></html>
