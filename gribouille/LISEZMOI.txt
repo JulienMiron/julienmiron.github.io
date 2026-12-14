@@ -15,7 +15,7 @@ La clé `apiKey` de Firebase n'est pas un secret : elle peut être publiée sur 
 
 ## Mise en ligne
 
-Le dossier est publié avec le site Quarto (voir `resources` dans `_quarto.yml`). Le jeu est à https://julienmiron.ca/apps/Gribouille/
+Le dossier est publié avec le site Quarto (voir `resources` dans `_quarto.yml`). Le jeu est à https://julienmiron.ca/gribouille/
 
 ## Fichiers
 
