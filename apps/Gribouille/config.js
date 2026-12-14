@@ -1,10 +1,10 @@
-// Colle ici la configuration de ton application Web Firebase
-// (Console Firebase > Paramètres du projet > Vos applications > Configuration du SDK).
+// Configuration de l'application Web Firebase (projet drawmuch-5eda3).
+// Ces valeurs ne sont pas secrètes : les règles Firestore protègent les données.
 export const firebaseConfig = {
-  apiKey: "À_REMPLIR",
-  authDomain: "À_REMPLIR.firebaseapp.com",
-  projectId: "À_REMPLIR",
-  storageBucket: "À_REMPLIR.appspot.com",
-  messagingSenderId: "À_REMPLIR",
-  appId: "À_REMPLIR"
+  apiKey: "AIzaSyBldSMh91A07D26SyjaucjcSeU9QVk_uW4",
+  authDomain: "drawmuch-5eda3.firebaseapp.com",
+  projectId: "drawmuch-5eda3",
+  storageBucket: "drawmuch-5eda3.firebasestorage.app",
+  messagingSenderId: "487132862310",
+  appId: "1:487132862310:web:7cbc604ffa08687759daa7"
 };
