@@ -19,6 +19,8 @@ h2{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0 0 8px}
 input,select{font:inherit;font-size:16px;border:3px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;background:light-dark(#fff,#1c1533);color:var(--ink);width:100%}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .muted{color:var(--soft);font-size:15px}.err{color:var(--coral);font-weight:800;min-height:1.5em;margin:6px 0 0}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#ffcf3a;--card:#fffaf0;--ink:#22183d;--soft:#5b4f78;--teal:#0f9e8e;--line:#22183d}input,select{background:#fff}}
+#bug{position:fixed;inset:auto 12px 12px 12px;z-index:9;background:#22183d;color:#fff;border:3px solid #ff5c5c;border-radius:14px;padding:12px 14px;font:15px/1.4 Nunito,sans-serif;display:none}#bug button{margin-top:8px;font:700 15px Nunito;padding:8px 14px;border-radius:10px;border:0;background:#ff5c5c;color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -116,15 +118,23 @@ main{max-width:760px;margin:0 auto;padding:0 16px 48px}
 .barre{height:14px;border:3px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:10px 0}.barre i{display:block;height:100%;background:var(--teal);transition:width .4s}
 </style>
 
+<div id="bug" role="alert"><span id="bugtxt"></span><br><button onclick="location.reload()">Recharger la page</button></div>
+<script>
+window.__bug=function(t){var b=document.getElementById('bug');document.getElementById('bugtxt').textContent=t;b.style.display='block'};
+window.addEventListener('error',function(e){window.__bug('Erreur : '+(e.message||'inconnue'))});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.__bug('Erreur : '+((r&&(r.code||r.message))||r))});
+setTimeout(function(){if(!window.__charge)window.__bug("Le jeu n'a pas pu se charger. Si tu as un bloqueur de publicités ou la protection renforcée (Firefox, Brave), désactive-la pour ce site, puis recharge.")},15000);
+</script>
 <script type="module">
 import {firebaseConfig} from './config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getFirestore,doc,collection,getDoc,setDoc,updateDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,doc,collection,getDoc,setDoc,updateDoc,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+window.__charge=true;
 const claude={use:()=>new Promise(res=>{
   if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('À_REMPLIR')){res(null);return}
   try{
-    const fb=initializeApp(firebaseConfig),fs=getFirestore(fb),auth=getAuth(fb);
+    const fb=initializeApp(firebaseConfig),fs=initializeFirestore(fb,{experimentalForceLongPolling:true}),auth=getAuth(fb);
     const wrap=s=>({exists:s.exists(),data:()=>s.data()});
     const api={
       doc:p=>({get:async()=>wrap(await getDoc(doc(fs,p))),set:d=>setDoc(doc(fs,p),d),update:d=>updateDoc(doc(fs,p),d),onSnapshot:(f,e)=>onSnapshot(doc(fs,p),s=>f(wrap(s)),e)}),
@@ -222,8 +232,8 @@ function entrer(c,ecr){
   code=c;store.code=c;store.reprendre=true;sauver();S.charge=false;S.partie=null;S.joueurs=[];S.dessins=[];S.titres=[];S.votes=[];cle='';
   salle.innerHTML=`Salle <b>${esc(c)}</b><button class="lien" data-act="quitter">Quitter</button>`;
   app.innerHTML='<div class="card"><h2>Connexion à la salle…</h2></div>';
-  unsubs.push(db.doc(P()).onSnapshot(s=>{S.partie=s.exists?s.data():null;S.charge=true;rendre()},()=>{S.charge=true;rendre()}));
-  for(const k of['joueurs','dessins','titres','votes'])unsubs.push(db.collection(`${P()}/${k}`).onSnapshot(q=>{S[k]=q.docs.map(d=>d.data());rendre()},()=>{}));
+  unsubs.push(db.doc(P()).onSnapshot(s=>{S.partie=s.exists?s.data():null;S.charge=true;rendre()},e=>{S.charge=true;window.__bug('Connexion à la partie perdue ('+(e.code||e.message)+'). Un bloqueur de publicités peut en être la cause.')}));
+  for(const k of['joueurs','dessins','titres','votes'])unsubs.push(db.collection(`${P()}/${k}`).onSnapshot(q=>{S[k]=q.docs.map(d=>d.data());rendre()},e=>window.__bug('Connexion à la partie perdue ('+(e.code||e.message)+').')));
 }
 function maj(patch){return db.doc(P()).update(patch)}
 function avancer(k,patch){if(avance===k)return;avance=k;maj(patch).catch(()=>{avance=''})}
@@ -306,7 +316,8 @@ function rendreTV(){
   }
   ecran('tv-att','<h2>Un instant…</h2>');
 }
-function rendre(){
+function rendre(){try{rendre0()}catch(e){window.__bug('Erreur : '+e.message)}}
+function rendre0(){
   if(!code)return;const p=S.partie;
   if(!S.charge)return;
   if(!p){ecran('absent','<h2>Partie introuvable</h2><p>Cette salle n\'existe plus.</p><button class="btn" data-act="quitter">Retour</button>');return}
