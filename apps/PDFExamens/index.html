@@ -451,6 +451,14 @@
             padding: 1px 5px;
             border-radius: var(--radius-sm);
         }
+        /* ===== Répartition par local (étape Vérification) ===== */
+        .rooms-table { border-collapse:collapse; font-size:13px; margin-top:10px; width:100%; }
+        .rooms-table th, .rooms-table td { padding:6px 8px; text-align:left; border-bottom:1px solid var(--color-divider); vertical-align:top; }
+        .rooms-table th { background:var(--color-primary-bg); color:var(--color-primary-dark); white-space:nowrap; }
+        .rooms-table td.num { text-align:right; white-space:nowrap; }
+        .rooms-table td.room-name { font-weight:700; color:var(--color-primary-dark); white-space:nowrap; }
+        .rooms-table td .sub { display:block; font-size:11px; color:var(--color-text-faint); font-weight:normal; }
+        #roomsCopyBtn { width:auto; margin-top:10px; padding:10px 16px; font-size:14px; background:var(--color-surface); color:var(--color-primary-dark); }
     </style>
 </head>
 <body>
@@ -689,6 +697,12 @@
             <div class="step-header"><span class="step-badge">4</span><span class="step-title">Vérification</span></div>
             <div class="step-desc">Décompte mis à jour en direct à partir des fichiers chargés et des options choisies. Vérifiez-le avant de générer.</div>
             <div id="verificationList" class="verification-list" aria-live="polite"></div>
+            <div style="margin-top:16px;">
+                <label>🏫 Répartition par local</label>
+                <div class="field-help">Calculée exactement comme à la génération : effectif, sections, ordre alphabétique des étudiants de chaque local et nombre de surveillants requis (1, plus 1 par tranche de 60 étudiants). Le bouton copie un résumé à coller dans un courriel aux collègues ou à MAT Examens. Ce tableau est aussi ajouté au récapitulatif (feuille « Locaux »).</div>
+                <div id="roomsPreview"></div>
+                <button type="button" id="roomsCopyBtn">📋 Copier le résumé des locaux</button>
+            </div>
         </div>
 
         <div class="step-card">
@@ -1211,6 +1225,12 @@
                         const sectionAssignmentSheet = XLSX.utils.aoa_to_sheet(sectionAssignmentRows);
                         sectionAssignmentSheet['!cols'] = [{ wch: 30 }, { wch: 12 }, { wch: 30 }, { wch: 28 }];
                         XLSX.utils.book_append_sheet(recapWB, sectionAssignmentSheet, 'Attribution sections');
+                    }
+                    const roomsRows = buildRoomsSheetRows();
+                    if (roomsRows) {
+                        const roomsSheet = XLSX.utils.aoa_to_sheet(roomsRows);
+                        roomsSheet['!cols'] = [{ wch: 12 }, { wch: 15 }, { wch: 8 }, { wch: 8 }, { wch: 9 }, { wch: 30 }, { wch: 18 }, { wch: 18 }, { wch: 10 }];
+                        XLSX.utils.book_append_sheet(recapWB, roomsSheet, 'Locaux');
                     }
                     const recapArray = XLSX.write(recapWB, { bookType: 'xlsx', type: 'array' });
                     zip.file('listes_presence/Recapitulatif_etudiants.xlsx', recapArray);
@@ -2013,6 +2033,63 @@
             return lastLocalIndexMap;
         }
 
+        // Attribution des places (régulier puis accommodement), sans effet sur l'interface.
+        // Utilisée à la génération et pour l'aperçu « Répartition par local » : les deux donnent la même répartition.
+        function computeAssignments(allStudents) {
+            // Séparer les accommodements (si fournis) et appliquer les exclusions par fichiers avant attribution
+            const accomList = [];
+            const remaining = [];
+            if (accomNISet && accomNISet.size > 0) {
+                for (const s of allStudents) {
+                    const key = (s.ni || '').toString().trim();
+                    if (isAbandonStudent(s)) continue; // abandon : aucune place
+                    if (filterExcludeNISet && filterExcludeNISet.size > 0 && key && filterExcludeNISet.has(key)) {
+                        // hors campus : aucune place, même en accommodement (comme à la génération des PDF)
+                        continue;
+                    } else if (isAccommodementStudent(s)) {
+                        const times = (accomTimeMap && accomTimeMap.has(normalizeNI(key))) ? accomTimeMap.get(normalizeNI(key)) : {};
+                        accomList.push({ ...s, local: '', place: '', accomStart: times.start || '', accomEnd: times.end || '' });
+                    } else {
+                        remaining.push(s);
+                    }
+                }
+            } else {
+                for (const s of allStudents) {
+                    const key = (s.ni || '').toString().trim();
+                    if (isAbandonStudent(s)) continue; // abandon : aucune place
+                    if (filterExcludeNISet && filterExcludeNISet.size > 0 && key && filterExcludeNISet.has(key)) {
+                        continue;
+                    }
+                    remaining.push(s);
+                }
+            }
+                            
+            // tri par nom de famille avant attribution (sur les étudiants restants)
+            remaining.sort((a, b) => {
+                const getLast = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
+                const la = getLast(a).toString();
+                const lb = getLast(b).toString();
+                return la.localeCompare(lb, 'fr', { sensitivity: 'base' });
+            });
+
+            const startSeatNumber = getSeatNumberStart();
+            const assignedRegular = assignGroupsToRooms(remaining, getSelectedRooms(), startSeatNumber);
+                            // Accommodement students use their own rooms in large-to-small order.
+            const accomRoomsToUse = getSelectedAccomRooms();
+            accomList.sort((a, b) => {
+                const getLast = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
+                return getLast(a).toString().localeCompare(getLast(b).toString(), 'fr', { sensitivity: 'base' });
+            });
+            let maxPlace = 0;
+            for (const ar of assignedRegular) {
+                const n = parseInt(ar.place, 10);
+                if (!isNaN(n) && isFinite(n)) maxPlace = Math.max(maxPlace, n);
+            }
+            const startForAccom = maxPlace > 0 ? maxPlace + 1 : startSeatNumber;
+            const finalAccomList = assignAccommodementStudents(accomList, accomRoomsToUse, startForAccom);
+            return assignedRegular.concat(finalAccomList);
+        }
+
         // Single action: compute assignments in-memory then generate PDFs (and optional lists)
         async function generateAll() {
             const csvFile = folderBrioFile;
@@ -2070,61 +2147,7 @@
                     return;
                 }
 
-                // Séparer les accommodements (si fournis) et appliquer les exclusions par fichiers avant attribution
-                const accomList = [];
-                const remaining = [];
-                if (accomNISet && accomNISet.size > 0) {
-                    for (const s of allStudents) {
-                        const key = (s.ni || '').toString().trim();
-                        if (isAbandonStudent(s)) continue; // abandon : aucune place
-                        if (filterExcludeNISet && filterExcludeNISet.size > 0 && key && filterExcludeNISet.has(key)) {
-                            // hors campus : aucune place, même en accommodement (comme à la génération des PDF)
-                            continue;
-                        } else if (isAccommodementStudent(s)) {
-                            const times = (accomTimeMap && accomTimeMap.has(normalizeNI(key))) ? accomTimeMap.get(normalizeNI(key)) : {};
-                            accomList.push({ ...s, local: '', place: '', accomStart: times.start || '', accomEnd: times.end || '' });
-                        } else {
-                            remaining.push(s);
-                        }
-                    }
-                } else {
-                    for (const s of allStudents) {
-                        const key = (s.ni || '').toString().trim();
-                        if (isAbandonStudent(s)) continue; // abandon : aucune place
-                        if (filterExcludeNISet && filterExcludeNISet.size > 0 && key && filterExcludeNISet.has(key)) {
-                            continue;
-                        }
-                        remaining.push(s);
-                    }
-                }
-                console.log('generateAll: accomList count=', accomList.length, 'remaining count=', remaining.length);
-                try { document.getElementById('progressText').textContent = 'Tri des étudiants...'; document.getElementById('progressFill').style.width = '40%'; } catch(e){}
-
-                // tri par nom de famille avant attribution (sur les étudiants restants)
-                remaining.sort((a, b) => {
-                    const getLast = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
-                    const la = getLast(a).toString();
-                    const lb = getLast(b).toString();
-                    return la.localeCompare(lb, 'fr', { sensitivity: 'base' });
-                });
-
-                const startSeatNumber = getSeatNumberStart();
-                const assignedRegular = assignGroupsToRooms(remaining, roomsToUse, startSeatNumber);
-                console.log('generateAll: assignedRegular count=', assignedRegular.length);
-                // Accommodement students use their own rooms in large-to-small order.
-                const accomRoomsToUse = getSelectedAccomRooms();
-                accomList.sort((a, b) => {
-                    const getLast = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
-                    return getLast(a).toString().localeCompare(getLast(b).toString(), 'fr', { sensitivity: 'base' });
-                });
-                let maxPlace = 0;
-                for (const ar of assignedRegular) {
-                    const n = parseInt(ar.place, 10);
-                    if (!isNaN(n) && isFinite(n)) maxPlace = Math.max(maxPlace, n);
-                }
-                const startForAccom = maxPlace > 0 ? maxPlace + 1 : startSeatNumber;
-                const finalAccomList = assignAccommodementStudents(accomList, accomRoomsToUse, startForAccom);
-                const assigned = assignedRegular.concat(finalAccomList);
+                const assigned = computeAssignments(allStudents);
                 lastAssignments = assigned;
 
                 // build and store local index map
@@ -4431,6 +4454,188 @@
                         alert('Impossible de lire les éléments déposés : ' + err.message);
                     }
                 });
+            }
+        }
+
+        // ===== Répartition par local (aperçu, résumé et feuille « Locaux » du récapitulatif) =====
+        const SURVEILLANT_TRANCHE = 60; // règle du département : un surveillant de plus par tranche de 60 étudiants
+        let lastRoomPlan = null;
+
+        // ----- Heures « 13:30 » <-> minutes, et affichage « 13 h 30 »
+        function hhmmToMinutes(t) {
+            const m = String(t || '').match(/^(\d{1,2})[:h]\s*(\d{2})?/);
+            return m ? parseInt(m[1], 10) * 60 + parseInt(m[2] || '0', 10) : null;
+        }
+        function minutesToHHMM(n) {
+            if (n === null || n === undefined || !Number.isFinite(n)) return '';
+            n = ((n % 1440) + 1440) % 1440;
+            return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+        }
+        function prettyTime(t) {
+            const n = hhmmToMinutes(t);
+            if (n === null) return '';
+            const h = Math.floor(n / 60), m = n % 60;
+            return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, '0')}`;
+        }
+
+        // ----- Répartition par local, calculée comme à la génération
+        function computeRoomPlan() {
+            if (!folderBrioFile || brioAllStudentsCache.length === 0) {
+                return { rooms: [], unplaced: 0, error: 'Chargez la liste des étudiants (étape 1) et indiquez les locaux (étape 2).' };
+            }
+            if (regularRooms.length === 0) {
+                return { rooms: [], unplaced: 0, error: 'Ajoutez les locaux du groupe régulier à l’étape 2.' };
+            }
+            let assigned;
+            try {
+                assigned = computeAssignments(brioAllStudentsCache);
+            } catch (err) {
+                return { rooms: [], unplaced: 0, error: err.message };
+            }
+            const accomNames = new Set(accomRooms.map(r => r.name));
+            const byRoom = new Map();
+            let unplaced = 0;
+            for (const s of assigned) {
+                if (!s.local) { unplaced++; continue; }
+                if (!byRoom.has(s.local)) byRoom.set(s.local, []);
+                byRoom.get(s.local).push(s);
+            }
+            const rooms = [];
+            for (const [name, list] of byRoom) {
+                const accomCount = list.filter(isAccommodementStudent).length;
+                const isAccom = accomNames.has(name) || accomCount === list.length;
+                let start = null, end = null;
+                for (const s of list) {
+                    let t;
+                    if (isAccommodementStudent(s)) {
+                        const at = accomTimeMap && accomTimeMap.get(normalizeNI(s.ni));
+                        t = at && (at.start || at.end) ? at : getScheduleTimesForSection(s.section);
+                    } else {
+                        t = getScheduleTimesForSection(s.section);
+                    }
+                    const a = hhmmToMinutes(t.start), b = hhmmToMinutes(t.end);
+                    if (a !== null) start = start === null ? a : Math.min(start, a);
+                    if (b !== null) end = end === null ? b : Math.max(end, b);
+                }
+                const sectionCounts = new Map();
+                for (const s of list) {
+                    const k = sectionNumber(s.section);
+                    sectionCounts.set(k, (sectionCounts.get(k) || 0) + 1);
+                }
+                const sorted = [...list].sort(compareStudentsByLastName);
+                const lastName = s => (s.last && String(s.last).trim()) || (s.name ? String(s.name).trim().split(/\s+/).slice(-1)[0] : '');
+                rooms.push({
+                    name, isAccom, count: list.length,
+                    start: minutesToHHMM(start), end: minutesToHHMM(end),
+                    sections: [...sectionCounts.entries()].map(([k, n]) => ({ section: k, count: n })),
+                    firstName: sorted.length ? lastName(sorted[0]) : '',
+                    lastName: sorted.length ? lastName(sorted[sorted.length - 1]) : '',
+                    needed: neededSurveillants(list.length)
+                });
+            }
+            // Réguliers d'abord (du plus grand au plus petit), puis accommodements par heure de début
+            rooms.sort((a, b) => (a.isAccom - b.isAccom)
+                || (a.isAccom ? (hhmmToMinutes(a.start) || 0) - (hhmmToMinutes(b.start) || 0) || a.name.localeCompare(b.name) : b.count - a.count));
+            return { rooms, unplaced, error: '' };
+        }
+
+        function neededSurveillants(count) {
+            return count > 0 ? 1 + Math.floor(count / SURVEILLANT_TRANCHE) : 0;
+        }
+        let roomsRenderTimer = null;
+        function scheduleRoomsPreview() {
+            clearTimeout(roomsRenderTimer);
+            roomsRenderTimer = setTimeout(renderRoomsPreview, 150);
+        }
+
+        function renderRoomsPreview() {
+            const container = document.getElementById('roomsPreview');
+            if (!container) return;
+            container.replaceChildren();
+            lastRoomPlan = computeRoomPlan();
+            if (lastRoomPlan.error) {
+                const msg = document.createElement('div');
+                msg.className = 'field-help';
+                msg.textContent = `Répartition pas encore calculable : ${lastRoomPlan.error}`;
+                container.appendChild(msg);
+                return;
+            }
+            const table = document.createElement('table');
+            table.className = 'rooms-table';
+            table.innerHTML = '<thead><tr><th>Local</th><th>Heures</th><th>Sections</th><th>Effectif</th><th>Noms (ordre alphabétique)</th><th>Surveillants requis</th></tr></thead>';
+            const tbody = document.createElement('tbody');
+            for (const room of lastRoomPlan.rooms) {
+                const tr = document.createElement('tr');
+                const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; tr.appendChild(c); return c; };
+                const nameTd = td(room.name, 'room-name');
+                const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = room.isAccom ? 'accommodement' : 'régulier'; nameTd.appendChild(sub);
+                const timeTd = td(room.start ? `${prettyTime(room.start)} – ${prettyTime(room.end)}` : '—');
+                timeTd.style.whiteSpace = 'nowrap';
+                td(room.sections.map(x => `${x.section} (${x.count})`).join(', '));
+                td(String(room.count), 'num');
+                td(room.firstName ? `${room.firstName} → ${room.lastName}` : '');
+                td(String(room.needed), 'num');
+                tbody.appendChild(tr);
+            }
+            table.appendChild(tbody);
+            container.appendChild(table);
+            if (lastRoomPlan.unplaced > 0) {
+                const w = document.createElement('div');
+                w.className = 'field-help';
+                w.style.color = 'var(--color-warning)';
+                w.textContent = `⚠️ ${lastRoomPlan.unplaced} étudiant(s) en accommodement sans local : ajoutez une salle d’accommodement à l’étape 2.`;
+                container.appendChild(w);
+            }
+        }
+
+        function buildRoomSummary() {
+            const plan = computeRoomPlan();
+            if (plan.error) return '';
+            const val = id => ((document.getElementById(id) || {}).value || '').trim();
+            const lines = [[val('courseName'), val('evalName')].filter(Boolean).join(' – '), ''];
+            const describe = room => {
+                const out = [`${room.name}${room.isAccom ? ' (accommodement)' : ''} — ${room.count} étudiant${room.count > 1 ? 's' : ''}` +
+                    (room.start ? `, ${prettyTime(room.start)} à ${prettyTime(room.end)}` : '')];
+                if (!room.isAccom) out.push(`   Sections : ${room.sections.map(x => `${x.section} (${x.count})`).join(', ')}`);
+                if (room.firstName) out.push(`   Noms : de ${room.firstName} à ${room.lastName}`);
+                out.push(`   Surveillants requis : ${room.needed}`);
+                return out;
+            };
+            const regular = plan.rooms.filter(r => !r.isAccom), accom = plan.rooms.filter(r => r.isAccom);
+            for (const r of regular) lines.push(...describe(r), '');
+            if (accom.length) { lines.push('Accommodements', ''); for (const r of accom) lines.push(...describe(r), ''); }
+            return lines.join('\n').trim() + '\n';
+        }
+
+        // Feuille « Locaux » du récapitulatif (lue par l'assistant des examens pour la surveillance)
+        function buildRoomsSheetRows() {
+            const plan = computeRoomPlan();
+            if (plan.error) return null;
+            const rows = [['Local', 'Type', 'Début', 'Fin', 'Effectif', 'Sections', 'Noms de', 'Noms à', 'Surveillants requis']];
+            for (const r of plan.rooms) {
+                rows.push([r.name, r.isAccom ? 'Accommodement' : 'Régulier', r.start, r.end, r.count,
+                    r.sections.map(x => `${x.section} (${x.count})`).join(', '), r.firstName, r.lastName, r.needed]);
+            }
+            return rows;
+        }
+
+        {
+            const copyBtn = document.getElementById('roomsCopyBtn');
+            if (copyBtn) copyBtn.addEventListener('click', async () => {
+                const text = buildRoomSummary();
+                if (!text) { alert('La répartition n’est pas encore calculable (étapes 1 et 2).'); return; }
+                try { await navigator.clipboard.writeText(text); alert('Résumé copié : collez-le dans votre courriel.'); }
+                catch (e) { window.prompt('Copiez le résumé :', text); }
+            });
+            for (const id of ['numberingStart']) { const el = document.getElementById(id); if (el) el.addEventListener('input', scheduleRoomsPreview); }
+            const reset = document.getElementById('numberingResetPerRoom');
+            if (reset) reset.addEventListener('change', scheduleRoomsPreview);
+            // Recalcul dès que les étapes 1 à 3 changent
+            for (const fnName of ['renderRoomsUI', 'renderAccomRoomsUI', 'renderVerification']) {
+                const original = window[fnName];
+                if (typeof original === 'function') {
+                    window[fnName] = function (...args) { const r = original.apply(this, args); scheduleRoomsPreview(); return r; };
+                }
             }
         }
 
